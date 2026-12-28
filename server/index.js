@@ -19,6 +19,7 @@ const app = express();
 const PORT = process.env.PORT || 8000
 const MONGO_URL = process.env.MONGO_URL
 if (!MONGO_URL) throw new Error('MONGO_URL is required')
+if (!process.env.COOKIE_SIGNATURE) throw new Error('COOKIE_SIGNATURE is required')
 
 app.set('view engine','ejs');
 app.set('views', path.resolve('./views'))
@@ -27,6 +28,7 @@ app.use(cors({
     origin: ['http://localhost:3000', 'http://127.0.0.1:3000'],
     credentials: true
 }))
+app.use('/api', require('./middlewares/rateLimit'))
 app.use(express.static(path.resolve('./public')))
 app.use(express.urlencoded({ extended: false }))
 app.use(cookieParser())

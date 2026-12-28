@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Loading from "../partials/Loader";
 import { toast } from "react-toastify";
-import Button from '@mui/material/Button';
 
 const defaultReply = (name) => `Hello ${name?.trim() || 'there'},
 
