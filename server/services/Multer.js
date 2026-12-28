@@ -2,7 +2,7 @@ const multer  = require('multer')
 const path = require("path");
 const fs = require('fs');
 
-const uploadDir = path.resolve('./public/uploads/');
+const uploadDir = path.join(require('os').tmpdir(), 'ave-uploads');
 if (!fs.existsSync(uploadDir)) {
     fs.mkdirSync(uploadDir, { recursive: true });
 }

@@ -1,0 +1,26 @@
+[build]
+  base = "server"
+  command = "npm ci --prefix ../client --legacy-peer-deps && npm run build --prefix ../client"
+  publish = "../client/build"
+  functions = "functions"
+
+[build.environment]
+  NODE_VERSION = "22"
+  GENERATE_SOURCEMAP = "false"
+  DISABLE_ESLINT_PLUGIN = "true"
+
+[functions]
+  node_bundler = "esbuild"
+  external_node_modules = ["bcrypt", "mongoose", "cloudinary", "express", "ejs"]
+  included_files = ["assets/email/*.png"]
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

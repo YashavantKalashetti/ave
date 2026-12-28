@@ -89,7 +89,7 @@ function buildClientReply(message, files = []) {
         attachments: [
             ...files.map(file => ({ filename: file.originalname, content: file.buffer })),
             ...socials.map(([name]) => ({
-                path: path.join(__dirname, '..', 'assets', 'email', name + '.png'),
+                path: path.join(process.env.LAMBDA_TASK_ROOT || path.resolve(__dirname, '..'), 'assets', 'email', name + '.png'),
                 cid: name + '@ave-enquiry', contentDisposition: 'inline', contentType: 'image/png'
             }))
         ]

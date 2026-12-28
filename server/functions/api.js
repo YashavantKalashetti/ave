@@ -1,0 +1,22 @@
+const mongoose = require('mongoose')
+const serverless = require('serverless-http')
+const handle = serverless(require('../index'))
+
+let connection
+exports.handler = async (event, context) => {
+    context.callbackWaitsForEmptyEventLoop = false
+    const path = event.path.replace(/^\/\.netlify\/functions\/api(?=\/|$)/, '/api')
+    if (!path.startsWith('/api/')) return { statusCode: 404, body: 'Not found' }
+    try {
+        if (!connection || mongoose.connection.readyState === 0) {
+            connection = mongoose.connect(process.env.MONGO_URL, {
+                maxPoolSize: 4, serverSelectionTimeoutMS: 8000
+            })
+        }
+        await connection
+    } catch {
+        connection = undefined
+        return { statusCode: 503, body: JSON.stringify({ error: 'Database temporarily unavailable' }) }
+    }
+    return handle({ ...event, path }, context)
+}

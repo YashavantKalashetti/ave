@@ -68,4 +68,5 @@ function started() {
         .catch((e) => console.log(`MongoDB connection error: ${e.message}`))
 }
 
-started()
+if (require.main === module) started()
+module.exports = app

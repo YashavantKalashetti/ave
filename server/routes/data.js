@@ -27,7 +27,7 @@ router.post('/quotation',async (req,res)=>{
             name, email: email.trim(), mobileNo, location, dimensions, requirements,
         })
 
-        notifyAdmins(quotation).catch(err => console.error('Admin notification failed', quotation.id, err.code || err.name))
+        await notifyAdmins(quotation).catch(err => console.error('Admin notification failed', quotation.id, err.code || err.name))
 
         return res.status(201).json({ msg: "Thank you! We'll contact you within 24 hours.", quotationId: quotation._id })
     } catch (error) {

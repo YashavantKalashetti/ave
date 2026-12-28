@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import promoVideo from '../../images/Project-video.js.mp4';
+const tourBase = 'https://res.cloudinary.com/dobgzdpic/video/upload/';
 
 const SKIP_SECONDS = 10;
 const CONTROLS_IDLE_MS = 3000;
@@ -11,8 +11,12 @@ const formatTime = (seconds) => {
     return `${mins}:${String(secs).padStart(2, '0')}`;
 };
 
-/* Home page hero promo video — replace Project-video.js.mp4 in client/src/images/ to change it */
 const ProjectVideo = () => {
+    const [promoVideo] = useState(() => tourBase + (
+        window.matchMedia('(max-width: 960px)').matches || navigator.connection?.saveData
+            ? 'v1798467192/ave-website/ave-mobile-v1.mp4'
+            : 'v1798467202/ave-website/ave-tour-v1.mp4'
+    ));
     const videoRef = useRef(null);
     const wrapRef = useRef(null);
     const hideControlsTimer = useRef(null);
