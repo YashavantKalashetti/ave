@@ -1,5 +1,7 @@
 [build]
   base = "server"
+  # Skip only when neither the frontend, backend nor deployment config changed.
+  ignore = 'git diff --quiet "$CACHED_COMMIT_REF" "$COMMIT_REF" -- . ../client ../netlify.toml'
   command = "npm ci --prefix ../client && npm run build --prefix ../client"
   publish = "../client/build"
   functions = "functions"
