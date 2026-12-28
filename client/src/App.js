@@ -32,7 +32,6 @@ import InteriorDashboard from "./components/adminPages/interiors/InteriorDashboa
 import InteriorBuilder from "./components/adminPages/interiors/InteriorBuilder";
 import InteriorMasters from "./components/adminPages/interiors/InteriorMasters";
 import InteriorPrint from "./components/adminPages/interiors/InteriorPrint";
-import Advertisement from "./components/partials/Advertisement";
 import AboutPage from "./components/AdbouPage";
 
 
@@ -57,7 +56,6 @@ function App() {
 
             <Route path="/about" element={<AboutPage/>}></Route>
 
-            <Route path="/advertisement" element={<Advertisement/>}></Route>
 
           <Route path="admin">
               <Route path="login" element={!user?.isAdmin ? <AdminSignIn /> : <Navigate to='/' />}></Route>

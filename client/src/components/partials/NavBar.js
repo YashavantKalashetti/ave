@@ -38,7 +38,7 @@ const NavBar = () => {
             <div style={{ display: 'flex', alignItems: 'center', gap: 28 }}>
 
                 {/* Logo */}
-                <Link to="/advertisement" style={{ lineHeight: 0, flexShrink: 0, marginRight: 100 }}>
+                <Link to="/" style={{ lineHeight: 0, flexShrink: 0, marginRight: 100 }}>
                     <img
                         src={homeIcon}
                         alt="AVE Logo"
