@@ -8,22 +8,23 @@ const bucket = new mongoose.Schema({
 }, { versionKey: false })
 const Requests = mongoose.model('ApiRequestWindow', bucket)
 const windowMs = 60000
+const maxRequests = 25
+const oldestHit = `hits.${maxRequests - 1}`
 
 module.exports = async function rateLimit(req, res, next) {
     if (req.method === 'OPTIONS') return next()
     // Only trust the platform header on requests from the Netlify adapter.
     const address = (req.apiGateway && req.get('x-nf-client-connection-ip')) || req.ip
-    const route = req.path.toLowerCase().replace(/\/+$/, '').replace(/\/[a-f0-9]{24}(?=\/|$)/g, '/:id')
     const key = createHmac('sha256', process.env.COOKIE_SIGNATURE)
-        .update(JSON.stringify([address, req.method, route])).digest('hex')
+        .update(address).digest('hex')
     const now = Date.now()
     try {
-        // Atomically admit a hit only if the tenth most recent one has expired.
+        // All API routes share the same rolling window for this IP.
         await Requests.updateOne({
             _id: key,
-            $or: [{ 'hits.9': { $exists: false } }, { 'hits.9': { $lte: new Date(now - windowMs) } }]
+            $or: [{ [oldestHit]: { $exists: false } }, { [oldestHit]: { $lte: new Date(now - windowMs) } }]
         }, {
-            $push: { hits: { $each: [new Date(now)], $sort: -1, $slice: 10 } },
+            $push: { hits: { $each: [new Date(now)], $sort: -1, $slice: maxRequests } },
             $set: { expires: new Date(now + windowMs * 2) }
         }, { upsert: true, setDefaultsOnInsert: false })
         return next()
