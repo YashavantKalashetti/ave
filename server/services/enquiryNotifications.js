@@ -1,13 +1,13 @@
 const sendEmail = require('./NodeMailer')
 const path = require('node:path')
 
-const sender = 'aveconstructionandinteriors@gmail.com'
 const escapeHtml = value => String(value ?? '')
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;')
 
 function createNotifier(env, send = sendEmail) {
-    if (!env.PASSKEY_NODEMAILER?.trim() || env.EMAIL_NODEMAILER?.trim().toLowerCase() !== sender) {
+    const sender = env.EMAIL_NODEMAILER?.trim().toLowerCase()
+    if (!env.PASSKEY_NODEMAILER?.trim() || !sender || !/^[a-z0-9._+-]+@gmail\.com$/.test(sender)) {
         console.warn('Self-email disabled. Check EMAIL_NODEMAILER and PASSKEY_NODEMAILER.')
         return async () => undefined
     }

@@ -9,7 +9,7 @@ const quoteSettingsSchema = mongoose.Schema({
     defaultPackage: { type: String, default: 'premium' },
     preparedBy: { type: String, default: 'AVE Construction & Interiors' },
     companyPhone: { type: String, default: '+91 7676751561' },
-    companyEmail: { type: String, default: 'aveconstructionandinteriors@gmail.com' },
+    companyEmail: { type: String, default: () => process.env.EMAIL_NODEMAILER?.trim() || '' },
     companyWebsite: { type: String, default: 'www.aveconstructionandinteriors.com' },
     companyAddress: { type: String, default: '#45, Ashram Road, Near BLDEA Engineering College, Vijayapura – 586101' },
     paymentStages: { type: Array, default: () => DEFAULT_PAYMENTS },
