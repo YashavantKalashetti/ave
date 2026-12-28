@@ -1,0 +1,62 @@
+.complete-boq .cost-panel {
+    background: white;
+    border: 1px solid #e7dbc0;
+    border-radius: 14px;
+    margin-bottom: 16px;
+    padding: 18px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+.complete-boq .cost-layout {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(295px,27%);
+    align-items: start;
+    gap: 18px;
+}
+.complete-boq .cost-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+.complete-boq .cost-heading > :is(label,select) { flex: 1; min-width: 160px; }
+.complete-boq .cost-fields, .complete-boq .cost-row {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    align-items: end;
+    gap: 10px;
+    margin-top: 14px;
+}
+.complete-boq .cost-row { grid-template-columns: 2fr 1fr 1fr 1.3fr 1.3fr auto; }
+.complete-boq .cost-lines { padding: 14px 0; margin-top: 12px; border-top: 1px solid #eee5d3; }
+.complete-boq label { display: block; min-width: 0; margin: 0; }
+.complete-boq :is(input,select,button) {
+    border: 1px solid #dcd2bd;
+    background: #fff;
+    min-height: 42px;
+    border-radius: 8px;
+    padding: 8px;
+    font: inherit;
+    min-width: 0;
+    max-width: 100%;
+}
+.complete-boq input { margin-top: 5px; }
+.complete-boq button { padding-inline: 14px; background: #fcf9f1; }
+.complete-boq button:hover { border-color: #ae822e; }
+.complete-boq .work-total { background: #f5eedb; padding: 12px; border-radius: 8px; margin-top: 12px; }
+.complete-boq .cost-summary { position: sticky; top: 92px; max-height: calc(100vh - 110px); overflow-y: auto; }
+.complete-boq .cost-summary .cost-heading { margin-block: 14px; }
+.complete-boq .cost-summary button { width: 100%; background: #c8a96e; }
+@media (max-width: 1199px) {
+    .complete-boq .cost-row { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@media (max-width: 991px) {
+    .complete-boq .cost-layout { grid-template-columns: minmax(0,1fr); }
+    .complete-boq .cost-summary { position: static; max-height: none; }
+}
+@media (max-width: 600px) {
+    .complete-boq .cost-fields { grid-template-columns: minmax(0,1fr); }
+    .complete-boq .cost-row { grid-template-columns: repeat(2,minmax(0,1fr)); border-top: 1px dashed #e7dbc0; padding-top: 12px; }
+    .complete-boq .cost-panel { padding: 12px; }
+}

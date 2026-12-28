@@ -1,0 +1,18 @@
+server/node_modules
+/server/.env.enquiries
+/server/.env
+.env
+.env.*
+!.env.example
+node_modules/
+build/
+*.log
+*.pem
+*.key
+*.p12
+*.pfx
+.npmrc
+uploads/
+/AVE-Enquiry-Temporary.png
+/AVE-Email-Signature.html
+/AVE CONSTRUCTION AND INTERIORS PPT.pdf

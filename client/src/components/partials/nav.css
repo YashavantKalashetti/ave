@@ -1,0 +1,357 @@
+body{
+  background-color: rgb(255, 255, 255);
+}
+
+
+.error-image {
+  animation: fadeInAnimation ease 2s;
+  animation-iteration-count: 1;
+  animation-fill-mode: forwards;
+}
+
+@keyframes fadeInAnimation {
+  0% {
+      opacity: 0;
+      transform: scale(0.2);
+  }
+  100% {
+      opacity: 1;
+      transform: scale(1);
+      
+  }
+}
+
+.navbar-brand:hover{
+  transform: scale(1.05);
+  /* background: linear-gradient(to right, #d04d30 0%, #996ece 100%); */
+  /* color: rgb(50, 45, 45); */
+}
+
+.nav-link{
+  position: relative;
+}
+
+.btn{
+  margin: 5px;
+  background-color: var(--backdrop);
+  color: var(--color);
+}
+
+.btn:hover{
+  background-color: var(--backdrop);
+}
+
+.btn--dark:hover{
+  color:  #50c878;
+}
+
+.nav-link.active::after{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  content: '';
+  transition: all 0.2s;
+  height: 2.5px;
+  width: 100%;
+  background-color: #c8a96e;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  transform: scale(1);
+}
+
+
+/* // */
+.contact-page{
+  background-color: rgba(255, 255, 250);
+}
+
+.construction-form-container {
+  max-width: 600px;
+  padding: 20px;
+  /* background-color: rgba(0, 156, 164,0.3); */
+  background-color: #3a3d88;
+  border: 1.5px solid rgb(255, 255, 255);
+  border-radius: 5px;
+  color: white;
+}
+
+.quotation-form {
+  display: grid;
+  grid-gap: 10px;
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.q-form_label {
+  display: block;
+  margin-bottom: 5px;
+}
+
+.input-areas {
+  width: 100%;
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+.text-area{
+  width: calc(200% + 7px);
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+.p-toggle{
+  width: 63px;
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  background-color: #6f80ec;
+}
+
+.q-form-button {
+  width: 120px;
+  height: 40px;
+  background-color: #6f80ec;
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  border-radius: 5px; 
+}
+
+.q-form-button:active{
+  background-color: #4caf50 ;
+  transform: scale(0.95);
+}
+
+
+/* Media Queries for Responsive Design */
+@media (max-width: 600px) {
+  .construction-form-container {
+    padding: 10px;
+  }
+
+  .quotation-form {
+    grid-template-columns: 1fr; /* Single column for half screen and below */
+  }
+}
+
+.office--container{
+  background-color: rgb(243, 233, 233);
+  padding: 20px;
+  border: 2px solid black;
+  border-radius: 20px;
+
+}
+
+.contact-container{
+  display: flex;
+  align-content: space-between;
+  justify-content:space-between;
+  flex-wrap: wrap;
+  padding: 100px 70px;
+  background-image: url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D');
+  background-position:center; 
+  background-repeat: no-repeat; 
+  background-size:auto;
+}
+
+.follow{
+  width: 16%;
+  aspect-ratio: 1;
+  border: 1px solid black;
+  background-size: cover; 
+}
+.follow:hover{
+  scale: 0.95;
+}
+
+.carousel-dot:hover{
+  background-color: #5065f0;
+  scale: 1.2;
+}
+
+.stat-container{
+  margin: 10px 0px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 25px;
+}
+
+.stat-holder{
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  align-items: center;
+  min-width: 150px;
+  max-width: 200px;
+  border-radius: 7px;
+  background-color: #263244;
+  margin: 10px;
+  color: #ffffff;
+  padding: 10px;
+}
+
+.stat-holder:hover{
+  scale: 1.05;
+}
+
+.card{
+  background-color: rgb(252, 242, 242);
+  position: relative;
+  width: clamp(30px,70vw,320px);
+  aspect-ratio: 1;
+  cursor: pointer;
+  transition: 1s ease-in-out;
+  transform-style: preserve-3d;
+}
+
+.card:hover{
+  transform: rotateY(0.5turn);
+}
+
+.card__side{
+  position: absolute;
+  backface-visibility: hidden;
+  width: 100%;
+  height: 100%;
+  transition: 1s ease-in-out;
+}
+
+.card__side--back{
+  transform: rotateY(0.5turn);
+  display:flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content:center;
+  border-radius: 7px;
+  background: linear-gradient(
+      40deg,
+      hsl(224, 100%, 65%),
+      hsl(280, 85%, 66%),
+      hsl(314, 100%, 63%),
+      hsl(350, 100%, 59%)
+  );
+}
+
+card__side > img {
+  object-fit: cover;
+}
+
+.front-side{
+  background-size: cover;
+  border-radius: 25%;
+}
+
+.socialmedia{
+  transition: hover 1s ease-in, 1s;
+}
+
+.socialmedia:hover{
+  transform: scale(1.5);
+}
+
+.socialmedia{
+  margin: 10px 15px;
+  height: 30px;
+  width: 30px;
+  border-radius: 4px;
+}
+
+#zoom:hover{
+  transform: scale(1.03);
+  border: 1px solid rgb(255, 255, 189);
+}
+
+.sign{
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background-color: rgb(255, 255, 224);
+  background-image: url('../../images/footer-bg.png');
+  background-position:center ; 
+  background-repeat: no-repeat; 
+  background-size:contain;
+}
+
+
+.overlap--container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.overlap--background {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1; 
+}
+
+.overlap--front {
+  position: relative;
+  top: 50%;
+  left: 50%;
+  height: 9%;
+  width: 30%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  font-weight: 9000;
+}
+
+.text-box{
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 100%;  
+  background: #000000;
+  color: #eae9e9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 250%; 
+  font-weight: 900;
+  mix-blend-mode: multiply;
+}
+
+.onhover{
+  color: rgb(236, 168, 60);
+}
+
+.onhover:hover{
+  transform: scale(1.1);
+}
+
+.dflex-jac{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* AVE logo — force size, bypass Bootstrap img resets */
+.ave-logo {
+  height: 120px !important;
+  width:  120px !important;
+  min-height: 120px !important;
+  min-width:  120px !important;
+  object-fit: contain !important;
+  display: block !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+}
+
+/* Hide navbar during the entire ProjectShowcase section */
+body.showcase-intro .navbar,
+body.showcase-active .navbar {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.4s ease;
+}
+.navbar {
+  transition: opacity 0.4s ease;
+}
+
