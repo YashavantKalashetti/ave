@@ -20,7 +20,7 @@ const HomeLayout = () => {
                 title="Chat with us on WhatsApp"
                 style={{
                     position: 'fixed',
-                    bottom: 28,
+                    bottom: 80,
                     right: 28,
                     zIndex: 9999,
                     width: 58,
