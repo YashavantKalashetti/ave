@@ -1,3 +1,4 @@
+import { adminAuthHeaders } from '../../utils/adminAuth';
 import React, { useEffect, useState } from 'react';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { Link, useParams } from 'react-router-dom';
@@ -10,7 +11,7 @@ import WovenImageList from '../projectPages/PhotoGrid';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 
-function StageEditor({ project, token, onSaved }) {
+function StageEditor({ project, onSaved }) {
     const [choices, setChoices] = useState(() => stages.map((_, i) => project.stagePhotos?.[i] || ''));
     const [saving, setSaving] = useState(false);
     const images = project.images || [];
@@ -20,7 +21,7 @@ function StageEditor({ project, token, onSaved }) {
         try {
             const res = await fetch(`/api/data/stage-photos/${project._id}`, {
                 method: 'PATCH',
-                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token()}` },
+                headers: { 'Content-Type': 'application/json', ...adminAuthHeaders() },
                 body: JSON.stringify({ stagePhotos: selected })
             });
             const data = await res.json();
@@ -117,7 +118,6 @@ function FileUpload() {
     const [dragOverIndex, setDragOverIndex] = useState(null);
     const [orderSaving, setOrderSaving] = useState(false);
 
-    const token = () => JSON.parse(localStorage.getItem('user'))?.token;
 
     const fetchProject = async () => {
         try {
@@ -157,7 +157,7 @@ function FileUpload() {
             setFbLoading(true);
             const res = await fetch(`/api/data/update-facebook/${id}`, {
                 method: 'PATCH',
-                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token()}` },
+                headers: { 'Content-Type': 'application/json', ...adminAuthHeaders() },
                 body: JSON.stringify({ facebookURL }),
             });
             if (res.ok) { toast.success('Facebook URL updated'); }
@@ -171,7 +171,7 @@ function FileUpload() {
             setInstaLoading(true);
             const res = await fetch(`/api/data/update-instagram/${id}`, {
                 method: 'PATCH',
-                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token()}` },
+                headers: { 'Content-Type': 'application/json', ...adminAuthHeaders() },
                 body: JSON.stringify({ instagramURL }),
             });
             if (res.ok) { toast.success('Instagram URL updated'); }
@@ -186,7 +186,7 @@ function FileUpload() {
             setDescLoading(true);
             const res = await fetch(`/api/data/update-description/${id}`, {
                 method: 'PATCH',
-                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token()}` },
+                headers: { 'Content-Type': 'application/json', ...adminAuthHeaders() },
                 body: JSON.stringify({ description }),
             });
             if (res.ok) { toast.success('Description updated'); }
@@ -206,7 +206,7 @@ function FileUpload() {
             toast.loading('Uploading...');
             const res = await fetch(`/api/data/update-main-picture/${id}`, {
                 method: 'PATCH',
-                headers: { Authorization: `Bearer ${token()}` },
+                headers: { ...adminAuthHeaders() },
                 body: formData,
             });
             toast.dismiss();
@@ -258,7 +258,7 @@ function FileUpload() {
         formData.append('photoLabels', labels.batch(batch));
         const res = await fetch(`/api/data/add-photos/${id}`, {
             method: 'POST',
-            headers: { Authorization: `Bearer ${token()}` },
+            headers: { ...adminAuthHeaders() },
             body: formData,
         });
         if (!res.ok) {
@@ -305,7 +305,7 @@ function FileUpload() {
         try {
             const res = await fetch(`/api/data/delete-image/${id}`, {
                 method: 'DELETE',
-                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token()}` },
+                headers: { 'Content-Type': 'application/json', ...adminAuthHeaders() },
                 body: JSON.stringify({ imageUrl }),
             });
             if (res.ok) {
@@ -328,7 +328,7 @@ function FileUpload() {
             setOrderSaving(true);
             const res = await fetch(`/api/data/reorder-images/${id}`, {
                 method: 'PATCH',
-                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token()}` },
+                headers: { 'Content-Type': 'application/json', ...adminAuthHeaders() },
                 body: JSON.stringify({ images }),
             });
             if (res.ok) {
@@ -391,7 +391,7 @@ function FileUpload() {
             setVideoLoading(true);
             const res = await fetch(`/api/data/update-video/${id}`, {
                 method: 'PATCH',
-                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token()}` },
+                headers: { 'Content-Type': 'application/json', ...adminAuthHeaders() },
                 body: JSON.stringify({ videoURL, videoType }),
             });
             if (res.ok) { toast.success('Video URL updated'); }
@@ -418,7 +418,7 @@ function FileUpload() {
             setDetailsLoading(true);
             const res = await fetch(`/api/data/update-project/${id}`, {
                 method: 'PATCH',
-                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token()}` },
+                headers: { 'Content-Type': 'application/json', ...adminAuthHeaders() },
                 body: JSON.stringify({
                     name: projectDetails.name.trim(),
                     location: projectDetails.location.trim(),
@@ -446,7 +446,7 @@ function FileUpload() {
             setStatusLoading(true);
             const res = await fetch(`/api/data/update-status/${id}`, {
                 method: 'PATCH',
-                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token()}` },
+                headers: { 'Content-Type': 'application/json', ...adminAuthHeaders() },
                 body: JSON.stringify({ status }),
             });
             if (res.ok) { toast.success('Status updated'); }
@@ -590,7 +590,7 @@ function FileUpload() {
                     </div>
                 </div>
 
-                {project && <StageEditor key={project._id} project={project} token={token}
+                {project && <StageEditor key={project._id} project={project}
                     onSaved={stagePhotos => setProject(p => ({...p,stagePhotos}))}/>}
                 {/* Video URL */}
                 <div style={{ flex: 2, minWidth: 280 }}>

@@ -1,3 +1,4 @@
+import { adminAuthHeaders } from '../../utils/adminAuth';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
 
@@ -12,7 +13,6 @@ const ManageFeatured = () => {
     /* drag state */
     const dragIdx = useRef(null);
 
-    const token = () => JSON.parse(localStorage.getItem('user'))?.token;
 
     useEffect(() => {
         setLoading(true);
@@ -80,7 +80,7 @@ const ManageFeatured = () => {
                 previouslyFeatured.map(p =>
                     fetch(`/api/data/feature/${p._id}`, {
                         method: 'PATCH',
-                        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token()}` },
+                        headers: { 'Content-Type': 'application/json', ...adminAuthHeaders() },
                         body: JSON.stringify({ featured: false, featuredOrder: 0 }),
                     })
                 )
@@ -91,7 +91,7 @@ const ManageFeatured = () => {
                 featured.map((p, i) =>
                     fetch(`/api/data/feature/${p._id}`, {
                         method: 'PATCH',
-                        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token()}` },
+                        headers: { 'Content-Type': 'application/json', ...adminAuthHeaders() },
                         body: JSON.stringify({ featured: true, featuredOrder: i + 1 }),
                     })
                 )

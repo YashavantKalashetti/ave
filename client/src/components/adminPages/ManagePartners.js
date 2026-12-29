@@ -3,7 +3,7 @@ import { toast } from 'react-toastify';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { useNavigate } from 'react-router-dom';
 import { AuthContext } from '../../contexts/AuthContext';
-import { adminAuthHeaders, appendAdminToken, getAdminToken } from '../../utils/adminAuth';
+import { adminAuthHeaders, hasAdminSession } from '../../utils/adminAuth';
 
 const ManagePartners = () => {
     const { dispatch } = useContext(AuthContext);
@@ -14,7 +14,6 @@ const ManagePartners = () => {
     const [preview, setPreview]     = useState(null);
     const [submitting, setSubmitting] = useState(false);
 
-    const token = () => getAdminToken();
 
     const fetchPartners = async () => {
         try {
@@ -43,7 +42,7 @@ const ManagePartners = () => {
         e.preventDefault();
         if (!logoFile) return toast.warn('Please select an image');
 
-        const authToken = getAdminToken();
+        const authToken = hasAdminSession();
         if (!authToken) {
             toast.error('Please sign in again');
             dispatch({ type: 'LOGOUT' });
@@ -53,7 +52,6 @@ const ManagePartners = () => {
 
         const formData = new FormData();
         formData.append('logo', logoFile);
-        appendAdminToken(formData);
 
         try {
             setSubmitting(true);
@@ -92,7 +90,7 @@ const ManagePartners = () => {
         try {
             const res = await fetch(`/api/partners/${id}`, {
                 method: 'DELETE',
-                headers: { Authorization: `Bearer ${token()}` },
+                headers: { ...adminAuthHeaders() },
             });
             if (res.ok) {
                 const { cleanupWarning } = await res.json();

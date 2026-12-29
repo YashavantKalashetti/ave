@@ -1,3 +1,4 @@
+import { saveSession } from '../../utils/adminAuth'
 import React, { useContext, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../../contexts/AuthContext';
@@ -31,7 +32,7 @@ const AdminSignIn = () => {
     }
 
     if (response.ok) {
-      dispatch({ type: 'LOGIN', payload: json })
+      dispatch({ type: 'LOGIN', payload: saveSession(json) })
       toast.success("Logged in successfully")
       setLoading(false)
       navigate('/admin/quotations')

@@ -1,30 +1,22 @@
-export const getAdminToken = () => {
-    try {
-        const user = JSON.parse(localStorage.getItem('user') || 'null')
-        return user?.token || ''
-    } catch {
-        return ''
-    }
+let csrf = ''
+export const hasAdminSession = () => Boolean(csrf)
+export const adminAuthHeaders = () => csrf ? { 'X-CSRF-Token':csrf } : {}
+
+export function saveSession(data) {
+    csrf = data.csrf
+    localStorage.setItem('aveSession','1')
+    return { email:data.email, isAdmin:data.isAdmin }
 }
 
-export const isJwtExpired = (token) => {
-    if (!token || token.split('.').length < 2) return true
-    try {
-        const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))
-        if (typeof payload.exp !== 'number' || typeof payload.iat !== 'number') return true
-        return Math.min(payload.exp, payload.iat + 8 * 3600) * 1000 < Date.now() + 5000
-    } catch {
-        return true
-    }
+export function forgetSession() {
+    csrf = ''
+    localStorage.removeItem('aveSession')
 }
 
-export const adminAuthHeaders = () => {
-    const token = getAdminToken()
-    return token ? { Authorization: `Bearer ${token}` } : {}
-}
-
-export const appendAdminToken = (formData) => {
-    const token = getAdminToken()
-    if (token) formData.append('token', token)
-    return token
+export async function endSession() {
+    const response = await fetch('/api/auth/logout',{
+        method:'POST',headers:{...adminAuthHeaders(),'Content-Type':'application/json'},body:'{}'
+    })
+    if (!response.ok && response.status !== 401) throw new Error('Sign out failed')
+    forgetSession()
 }

@@ -38,7 +38,6 @@ const ManageProjects = () => {
     const [isDragOver, setIsDragOver] = useState(false);
     const projectRefs = useRef({});
 
-    const token = () => JSON.parse(localStorage.getItem('user'))?.token;
 
     const fetchProjects = async () => {
         try {
@@ -146,7 +145,7 @@ const ManageProjects = () => {
         try {
             const res = await fetch(`/api/data/project/${id}`, {
                 method: 'DELETE',
-                headers: { Authorization: `Bearer ${token()}` },
+                headers: { ...adminAuthHeaders() },
             });
             if (res.ok) {
                 const { cleanupWarning } = await res.json();
@@ -203,7 +202,7 @@ const ManageProjects = () => {
                 method: 'PATCH',
                 headers: {
                     'Content-Type': 'application/json',
-                    Authorization: `Bearer ${token()}`,
+                    ...adminAuthHeaders(),
                 },
                 body: JSON.stringify({
                     name: editForm.name.trim(),

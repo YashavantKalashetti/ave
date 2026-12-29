@@ -1,3 +1,4 @@
+import { adminAuthHeaders } from '../../utils/adminAuth';
 import { useEffect, useState } from "react";
 import { Link } from 'react-router-dom';
 import Loading from "../partials/Loader";
@@ -15,14 +16,13 @@ const CustomerQuotations = () => {
     const [error, setError] = useState('');
     const [filter, setFilter] = useState('all');
 
-    const token = () => JSON.parse(localStorage.getItem('user'))?.token;
 
     const fetchQuotations = async () => {
         try {
             setLoading(true);
             setError('');
             const res = await fetch('/api/data/quotation', {
-                headers: { Authorization: `Bearer ${token()}` },
+                headers: { ...adminAuthHeaders() },
             });
             if (res.ok) {
                 const { quotations } = await res.json();
@@ -45,7 +45,7 @@ const CustomerQuotations = () => {
         try {
             const res = await fetch(`/api/data/quotation/${id}`, {
                 method: 'DELETE',
-                headers: { Authorization: `Bearer ${token()}` },
+                headers: { ...adminAuthHeaders() },
             });
             if (res.ok) {
                 toast.success('Quotation deleted');
@@ -63,7 +63,7 @@ const CustomerQuotations = () => {
         try {
             const res = await fetch(`/api/data/quotation-status/${id}`, {
                 method: 'PATCH',
-                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token()}` },
+                headers: { 'Content-Type': 'application/json', ...adminAuthHeaders() },
                 body: JSON.stringify({ status: 'completed' }),
             });
             if (res.ok) {

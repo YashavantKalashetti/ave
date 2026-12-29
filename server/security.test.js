@@ -95,8 +95,18 @@ test('signup hashes the password and sign-in returns a usable session', async t=
     assert.equal((await post({email:{$eq:record.email},password})).status,400)
     const result=await post({email:record.email,password})
     assert.equal(result.status,200)
-    const {token}=await result.json()
-    assert.equal(verifyAdminToken(token)._id,String(record._id))
+    const data=await result.json()
+    assert.ok(!data.token && data.csrf)
+    const cookie=result.headers.get('set-cookie')
+    for(const attr of ['HttpOnly','Secure','SameSite=Strict','Path=/']) assert.ok(cookie.includes(attr))
+    const Cookie=cookie.split(';')[0]
+    const headers={Cookie,'X-CSRF-Token':data.csrf,'Content-Type':'application/json'}
+    const restored=await fetch(base+'auth/session',{headers:{Cookie}})
+    assert.equal((await restored.json()).csrf,data.csrf)
+    for(const invalid of ['', 'incorrect']){
+        const rejected=await fetch(base+'auth/logout',{method:'POST',headers:{...headers,'X-CSRF-Token':invalid},body:'{}'})
+        assert.equal(rejected.status,403)
+    }
     const Project=require('./models/project')
     const id=new mongoose.Types.ObjectId()
     t.mock.method(Project.collection,'findOneAndUpdate',async(filter,update)=>{
@@ -104,7 +114,10 @@ test('signup hashes the password and sign-in returns a usable session', async t=
         assert.equal(filter.images,'old.jpg')
         return {_id:id,images:['new.jpg']}
     })
-    const deletion=await fetch(base+'data/delete-image/'+id,{method:'DELETE',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({imageUrl:'old.jpg'})})
+    const deletion=await fetch(base+'data/delete-image/'+id,{method:'DELETE',headers,body:JSON.stringify({imageUrl:'old.jpg'})})
+    const logout=await fetch(base+'auth/logout',{method:'POST',headers,body:'{}'})
+    assert.equal(logout.status,204)
+    assert.match(logout.headers.get('set-cookie'),/Expires=.*1970/)
     assert.equal(deletion.status,200)
     assert.deepEqual((await deletion.json()).images,['new.jpg'])
 })
@@ -147,4 +160,32 @@ test('Netlify HTTPS adapter serves public projects and enforces access for enqui
     assert.equal(result.statusCode,200)
     assert.deepEqual(JSON.parse(result.body).projects,[])
     assert.equal((await request('/api/data/quotation')).statusCode,401)
+})
+
+test('Netlify adapter sets and reads a secure cookie without disclosing the JWT',async t=>{
+    t.mock.method(mongoose,'connect',async()=>mongoose)
+    t.mock.method(mongoose.model('ApiRequestWindow'),'updateOne',async()=>({}))
+    const email='session@example.com'
+    const password='test-only'
+    const user={_id:new mongoose.Types.ObjectId(),email,password:await require('bcrypt').hash(password,4)}
+    t.mock.method(require('./models/admin').collection,'findOne',async()=>user)
+    const request=(route,httpMethod,headers,body)=>handler({
+        path:'/.netlify/functions/api/auth/'+route,httpMethod,
+        rawUrl:'https://aveconstructionandinteriors.com/api/auth/'+route,
+        headers:{host:'aveconstructionandinteriors.com','x-nf-client-connection-ip':'192.0.2.1','content-type':'application/json',...headers},
+        body,requestContext:{identity:{sourceIp:'192.0.2.1'}}
+    },{})
+    const login=await request('admin-signin','POST',{},JSON.stringify({email,password}))
+    assert.equal(login.statusCode,200)
+    const setCookie=login.multiValueHeaders?.['set-cookie']?.[0] || login.headers['set-cookie']
+    assert.match(setCookie,/^__Host-ave-admin=/)
+    const cookie=setCookie.split(';')[0]
+    const session=await request('session','GET',{cookie})
+    assert.equal(session.statusCode,200)
+    const data=JSON.parse(session.body)
+    assert.equal(data.email,email)
+    assert.equal(data.token,undefined)
+    assert.ok(data.csrf)
+    assert.equal((await request('logout','POST',{cookie},'{}')).statusCode,403)
+    assert.equal((await request('logout','POST',{cookie,'x-csrf-token':data.csrf},'{}')).statusCode,204)
 })

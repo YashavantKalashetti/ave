@@ -4,9 +4,23 @@ const { Router } = require('express')
 const Admin = require('../models/admin')
 const bcrypt = require('bcrypt')
 const { isEmail } = require('validator')
-const { signAdminToken } = require('../services/jwtAuth')
+const { signAdminToken, setSession, clearSession, verifyAdminToken } = require('../services/jwtAuth')
 
+const adminAuthentication = require('../middlewares/adminAuthentication')
 const router = Router()
+router.use((req,res,next)=>{
+    if (req.method === 'POST' && (!req.is('application/json') || req.get('sec-fetch-site') === 'cross-site')) {
+        return res.status(403).json({error:'Invalid sign-in request.'})
+    }
+    next()
+})
+router.get('/session',adminAuthentication,(req,res)=>{
+    res.json({email:req.admin.email,isAdmin:true,csrf:req.csrf})
+})
+router.post('/logout',adminAuthentication,(req,res)=>{
+    clearSession(res)
+    res.status(204).end()
+})
 const loginLimit = require('../middlewares/rateLimit').login
 
 
@@ -18,7 +32,9 @@ router.post('/admin-signin', loginLimit, async (req,res,next)=>{
     try {
         const user = await Admin.findOne({email:email.trim().toLowerCase()})
         if (!user || !await bcrypt.compare(password,user.password)) return reject()
-        return res.json({email:user.email,token:signAdminToken(user),isAdmin:true})
+        const token = signAdminToken(user)
+        setSession(res,token)
+        return res.json({email:user.email,csrf:verifyAdminToken(token).csrf,isAdmin:true})
     } catch (err) { next(err) }
 })
 

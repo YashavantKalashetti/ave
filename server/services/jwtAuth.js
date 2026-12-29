@@ -9,23 +9,16 @@ const jwtSecret = () => {
     return secret
 }
 
-const extractToken = (req) => {
-    const header = req.headers.authorization || req.headers.Authorization || ''
-    if (typeof header === 'string' && header.startsWith('Bearer ')) {
-        return header.slice(7).trim()
-    }
-    if (typeof req.headers['x-access-token'] === 'string') {
-        return req.headers['x-access-token'].trim()
-    }
-    if (req.body && typeof req.body.token === 'string') {
-        return req.body.token.trim()
-    }
-    return ''
-}
+const secure = Boolean(process.env.NETLIFY || process.env.NODE_ENV === 'production')
+const cookieName = secure ? '__Host-ave-admin' : 'ave-admin-dev'
+const cookieOptions = { httpOnly:true, secure, sameSite:'strict', path:'/' }
+const extractToken = req => req.cookies?.[cookieName]
+const setSession = (res,token) => res.cookie(cookieName,token,{...cookieOptions,maxAge:8*3600000})
+const clearSession = res => res.clearCookie(cookieName,cookieOptions)
 
 const signAdminToken = (admin) =>
     jwt.sign(
-        { _id: String(admin._id), isAdmin: true },
+        { _id: String(admin._id), isAdmin: true, csrf: require("node:crypto").randomBytes(32).toString("hex") },
         jwtSecret(),
         { expiresIn: '8h' }
     )
@@ -33,7 +26,7 @@ const signAdminToken = (admin) =>
 const verifyAdminToken = (token) => jwt.verify(String(token || '').trim(), jwtSecret(), { algorithms: ['HS256'], maxAge: '8h' })
 
 module.exports = {
-    extractToken,
+    extractToken, setSession, clearSession,
     signAdminToken,
     verifyAdminToken,
 }

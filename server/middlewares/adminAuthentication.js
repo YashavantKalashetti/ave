@@ -11,12 +11,16 @@ const adminAuthentication = async (req, res, next) => {
     }
 
     try {
-        const { _id, isAdmin } = verifyAdminToken(token)
+        const { _id, isAdmin, csrf } = verifyAdminToken(token)
 
-        if (!isAdmin || !_id) {
+        if (!isAdmin || !_id || !csrf) {
             return res.status(403).json({ error: 'Access denied. Admins only.' })
         }
 
+        if (!['GET','HEAD'].includes(req.method) && req.get('X-CSRF-Token') !== csrf) {
+            return res.status(403).json({error:'Session changed. Refresh and try again.'})
+        }
+        req.csrf = csrf
         const admin = await Admin.findOne({ _id }).select({ _id: 1, email: 1, role: 1 })
 
         if (!admin) {

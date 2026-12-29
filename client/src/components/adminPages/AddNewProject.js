@@ -1,3 +1,4 @@
+import { adminAuthHeaders } from '../../utils/adminAuth';
 import React, { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -108,10 +109,9 @@ function AddNewProject() {
       formDataToSend.append('photoLabels', labels.batch(galleryImages));
       galleryImages.forEach((file) => formDataToSend.append('extraImage', file));
 
-      const user = JSON.parse(localStorage.getItem('user'));
       const response = await fetch('/api/data/newProject', {
         method: 'POST',
-        headers: { Authorization: `Bearer ${user?.token}` },
+        headers: { ...adminAuthHeaders() },
         body: formDataToSend,
       });
 

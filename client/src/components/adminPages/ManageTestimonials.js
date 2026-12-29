@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
-import { adminAuthHeaders, appendAdminToken, getAdminToken } from '../../utils/adminAuth';
+import { adminAuthHeaders, hasAdminSession } from '../../utils/adminAuth';
 
 const GOLD = '#c8a96e';
 const EMPTY_FORM = {
@@ -94,7 +94,7 @@ const ManageTestimonials = () => {
         if (form.mediaType === 'youtube' && !form.youtubeURL.trim()) {
             return toast.warn('Please enter a YouTube URL');
         }
-        if (!getAdminToken()) {
+        if (!hasAdminSession()) {
             return toast.error('Please sign in again');
         }
 
@@ -113,7 +113,6 @@ const ManageTestimonials = () => {
         if (isEdit && removeImage && !imageFile) {
             formData.append('removeImage', 'true');
         }
-        appendAdminToken(formData);
 
         const url = isEdit ? `/api/testimonials/${editingId}` : '/api/testimonials/';
 

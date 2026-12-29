@@ -1,3 +1,4 @@
+import { adminAuthHeaders } from '../../utils/adminAuth';
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Loading from "../partials/Loader";
@@ -30,7 +31,6 @@ const IndividualQuotation = () => {
     const overLimit = totalBytes > 15 * 1024 * 1024 || files.length > 10;
     const [actionLoading, setActionLoading] = useState(false);
 
-    const token = () => JSON.parse(localStorage.getItem('user'))?.token;
 
     const handleFileChange = (event) => {
         const added = Array.from(event.target.files);
@@ -43,7 +43,7 @@ const IndividualQuotation = () => {
             setActionLoading(true);
             const res = await fetch(`/api/data/quotation-status/${id}`, {
                 method: 'PATCH',
-                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token()}` },
+                headers: { 'Content-Type': 'application/json', ...adminAuthHeaders() },
                 body: JSON.stringify({ status: 'completed' }),
             });
             if (res.ok) {
@@ -66,7 +66,7 @@ const IndividualQuotation = () => {
             setActionLoading(true);
             const res = await fetch(`/api/data/quotation/${id}`, {
                 method: 'DELETE',
-                headers: { Authorization: `Bearer ${token()}` },
+                headers: { ...adminAuthHeaders() },
             });
             if (res.ok) {
                 toast.success('Quotation deleted');
@@ -89,7 +89,6 @@ const IndividualQuotation = () => {
         if (overLimit) return;
         try {
             setActionLoading(true)
-            const user = JSON.parse(localStorage.getItem('user'))
 
             const formData = new FormData()
             formData.append('replyMessage', replyMessage)
@@ -99,7 +98,7 @@ const IndividualQuotation = () => {
                 method:"POST",
                 body: formData,
                 headers: {
-                    "Authorization": `Bearer ${user?.token}`
+                    ...adminAuthHeaders()
                     // DO NOT set Content-Type — browser sets it with correct boundary
                 }
             })
@@ -122,10 +121,9 @@ const IndividualQuotation = () => {
           try {
             setLoading(true)
             setError('')
-            const user = JSON.parse(localStorage.getItem('user'))
             const response = await fetch(`/api/data/quotation/${id}`,{
                 method:"Get",
-                headers: { 'Authorization': `Bearer ${user?.token}` },
+                headers: { ...adminAuthHeaders() },
             }) 
 
             if(response.ok){
