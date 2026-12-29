@@ -1,10 +1,48 @@
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import Loading from "../partials/Loader";
 import DOMPurify from 'dompurify';
 // import QuiltedImageList from "./PhotoGrid";
 import WovenImageList from "./PhotoGrid";
 import { AuthContext } from "../../contexts/AuthContext";
+
+function InstagramVideo({ url }) {
+    const frame = useRef(null);
+    const [height, setHeight] = useState(null);
+    const match = url.trim().match(/^https?:\/\/(?:www\.|m\.)?instagram\.com\/(reel|reels|p|tv)\/([\w-]+)(?:[/?#]|$)/i);
+
+    useEffect(() => {
+        const resize = event => {
+            if (event.origin !== 'https://www.instagram.com' ||
+                !frame.current || event.source !== frame.current.contentWindow) return;
+            let message;
+            try {
+                message = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+            } catch { return; }
+            const size = Number(message?.details?.height);
+            if (message?.type === 'MEASURE' && size >= 200 && size <= 3000) {
+                setHeight(Math.ceil(size));
+            }
+        };
+        window.addEventListener('message', resize);
+        return () => window.removeEventListener('message', resize);
+    }, []);
+
+    if (!match) return null;
+    const post = `https://www.instagram.com/${match[1] === 'reels' ? 'reel' : match[1]}/${match[2]}/`;
+    return (
+        <div style={{ width: '95%', maxWidth: 400, textAlign: 'center' }}>
+            {/* Reserve space for the 4:5 preview and Instagram controls before measurement. */}
+            <div style={{ position: 'relative', boxSizing: 'content-box', height: height ?? 250, paddingBottom: height ? 0 : '125%' }}>
+                <iframe ref={frame} src={post + 'embed/'}
+                    style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0, borderRadius: 12 }}
+                    allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen
+                    title="Instagram project video" />
+            </div>
+            <a href={post} target="_blank" rel="noopener noreferrer">Watch on Instagram</a>
+        </div>
+    );
+}
 
 const Project = () => {
     const { user } = useContext(AuthContext)
@@ -138,16 +176,7 @@ const Project = () => {
             {project.videoURL && (
                 <div className="dflex-jac" style={{ margin: '30px 0px' }}>
                     {project.videoType === 'instagram' ? (
-                        <iframe
-                            src={`${project.videoURL.split('?')[0].replace(/\/$/, '')}/embed`}
-                            width="400"
-                            height="480"
-                            style={{ border: 'none', borderRadius: 12, maxWidth: '95%' }}
-                            scrolling="no"
-                            allowTransparency="true"
-                            allow="encrypted-media"
-                            title="Instagram post"
-                        />
+                        <InstagramVideo key={project.videoURL} url={project.videoURL} />
                     ) : (
                         <iframe
                             width="78%"
