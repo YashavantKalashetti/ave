@@ -3,10 +3,13 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import 'react-quill/dist/quill.snow.css';
 import MyQuillComponent from './React-Quill';
+import { usePhotoLabels } from './PhotoService';
+import { TourField, embedLink } from '../Tours';
 
 const stripHtml = (html = '') => html.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim();
 
 function AddNewProject() {
+  const labels = usePhotoLabels();
   const quillRef = useRef(null);
   const navigate = useNavigate();
 
@@ -16,6 +19,7 @@ function AddNewProject() {
     dimensions: '',
     duration: '',
     videoURL: '',
+    tourURL: '',
     videoType: 'youtube',
     instagramURL: '',
     facebookURL: '',
@@ -78,6 +82,7 @@ function AddNewProject() {
     }
 
     if (!formData.name.trim()) return toast.warn('Project name is required');
+    if (formData.tourURL && !embedLink(formData.tourURL)) return toast.warn('Enter a public Kuula link');
     if (!formData.location.trim()) return toast.warn('Location is required');
     if (!formData.dimensions.trim()) return toast.warn('Dimensions are required');
     if (!formData.duration || Number.isNaN(Number(formData.duration)) || Number(formData.duration) <= 0) {
@@ -99,6 +104,8 @@ function AddNewProject() {
       });
       formDataToSend.append('description', description);
       formDataToSend.append('mainPicture', mainPicture);
+      formDataToSend.append('mainService', labels.read(mainPicture));
+      formDataToSend.append('photoLabels', labels.batch(galleryImages));
       galleryImages.forEach((file) => formDataToSend.append('extraImage', file));
 
       const user = JSON.parse(localStorage.getItem('user'));
@@ -121,6 +128,7 @@ function AddNewProject() {
           dimensions: '',
           duration: '',
           videoURL: '',
+          tourURL: '',
           videoType: 'youtube',
           instagramURL: '',
           facebookURL: '',
@@ -184,6 +192,7 @@ function AddNewProject() {
 
         <div className="m-2">
           <label htmlFor="mainPicture">Main Picture *</label>
+          <p>Choose Construction or Interiors for each photo. The main picture is used on project cards.</p>
           <input
             className="form-control"
             type="file"
@@ -192,6 +201,7 @@ function AddNewProject() {
             accept="image/*"
             onChange={handleMainPictureChange}
           />
+          {labels.picker(mainPicture, loading)}
           {mainPreview && (
             <img
               src={mainPreview}
@@ -264,6 +274,7 @@ function AddNewProject() {
                         border: '1px solid #ddd',
                       }}
                     />
+                    {labels.picker(file, loading)}
                     <button
                       type="button"
                       onClick={() => handleGalleryRemove(index)}
@@ -325,6 +336,7 @@ function AddNewProject() {
           />
         </div>
         <div className="m-2">
+          <TourField value={formData.tourURL} onChange={tourURL=>setFormData(prev=>({...prev,tourURL}))}/>
           <label htmlFor="instagramURL">Instagram URL (optional):</label>
           <input
             className="form-control"

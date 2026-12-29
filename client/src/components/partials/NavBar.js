@@ -6,8 +6,10 @@ import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 import { NavLink, Link, useNavigate } from "react-router-dom";
 import './nav.css'
 import homeIcon from '../../images/ave.jpeg'
+import { usePreview } from '../PortfolioPreview'
 
 const NavBar = () => {
+    const suffix = usePreview() ? '?design=preview' : '';
 
     const { user } = useContext(AuthContext)
     const navigate = useNavigate()
@@ -16,7 +18,7 @@ const NavBar = () => {
         if (el) {
             el.scrollIntoView({ behavior: 'smooth' })
         } else {
-            navigate('/')
+            navigate('/' + suffix)
             setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }), 300)
         }
     }
@@ -38,7 +40,7 @@ const NavBar = () => {
             <div style={{ display: 'flex', alignItems: 'center', gap: 28 }}>
 
                 {/* Logo */}
-                <Link to="/" style={{ lineHeight: 0, flexShrink: 0, marginRight: 100 }}>
+                <Link to={'/' + suffix} style={{ lineHeight: 0, flexShrink: 0, marginRight: 100 }}>
                     <img
                         src={homeIcon}
                         alt="AVE Logo"
@@ -54,13 +56,13 @@ const NavBar = () => {
                 <NavLink
                     className={({ isActive }) => `nav-link fw-bold${isActive ? ' active' : ''}`}
                     style={{ fontSize: '1.05rem', letterSpacing: '0.05em', color: '#1d1d1f', position: 'relative' }}
-                    to="/"
+                    to={'/' + suffix}
                 >Home</NavLink>
 
                 <NavLink
                     className={({ isActive }) => `nav-link fw-bold${isActive ? ' active' : ''}`}
                     style={{ fontSize: '1.05rem', letterSpacing: '0.05em', color: '#1d1d1f', position: 'relative' }}
-                    to="/projects"
+                    to={'/projects' + suffix}
                 >Projects</NavLink>
 
                 <NavLink

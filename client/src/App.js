@@ -1,6 +1,7 @@
 import { Route, createBrowserRouter, createRoutesFromElements, RouterProvider, Navigate} from "react-router-dom";
 import HomeLayout from "./components/HomeLayout";
 import Project from "./components/projectPages/Project";
+import Tours from './components/Tours';
 import AllProjects from "./components/projectPages/AllProjects";
 import { useContext } from "react";
 import { AuthContext } from "./contexts/AuthContext";
@@ -53,6 +54,7 @@ function App() {
               <Route path=":id" element={<Project/>} />
             </Route>
             <Route path="/careers" element={<Careers/>}></Route>
+            <Route path="/tours" element={<Tours/>}/>
 
             <Route path="/about" element={<AboutPage/>}></Route>
 
@@ -64,6 +66,7 @@ function App() {
               <Route element={user?.isAdmin ? <AdminLayout/> : <Navigate to="/admin/login" />}>
                 <Route path="add-project" element={<AddNewProject/>}></Route>
                 <Route path="projects" element={<ManageProjects/>}></Route>
+                <Route path="tours" element={<Tours admin/>}/>
                 <Route path="add-photos/:id" element={<FileUpload/>}></Route>
                 <Route path="quotations">
                   <Route index element={<CustomerQuotations/>}></Route>

@@ -90,7 +90,7 @@ const Packages = () => {
     });
 
     return (
-        <section ref={sectionRef} style={{ background: '#ffffff', padding: '60px 16px' }}>
+        <section id="packages" ref={sectionRef} style={{ background: '#ffffff', padding: '60px 16px' }}>
             <style>{`
                 .packages-grid {
                     display: grid;

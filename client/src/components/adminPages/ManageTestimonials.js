@@ -127,7 +127,9 @@ const ManageTestimonials = () => {
             });
             toast.dismiss();
             if (res.ok) {
-                toast.success(isEdit ? 'Review updated!' : 'Review added!');
+                const { cleanupWarning } = await res.json();
+                if (cleanupWarning) toast.warn(cleanupWarning);
+                else toast.success(isEdit ? 'Review updated!' : 'Review added!');
                 resetForm();
                 fetchReviews();
             } else {
@@ -150,7 +152,9 @@ const ManageTestimonials = () => {
                 headers: adminAuthHeaders(),
             });
             if (res.ok) {
-                toast.success('Review deleted');
+                const { cleanupWarning } = await res.json();
+                if (cleanupWarning) toast.warn(cleanupWarning);
+                else toast.success('Review deleted');
                 setReviews(r => r.filter(x => x._id !== id));
                 if (editingId === id) resetForm();
             } else {

@@ -1,8 +1,13 @@
 import { Link, useNavigate } from "react-router-dom";
+import { usePreview } from '../PortfolioPreview';
+import PreviewFooter from "./PreviewFooter";
 import { CONTACT_SOCIAL } from "../../constants/contactSocial";
 
 const Footer = () => {
     const navigate = useNavigate();
+    if (usePreview()) {
+        return <PreviewFooter/>;
+    }
 
     const scrollToEnquiry = () => {
         const el = document.getElementById('enquiry');
@@ -37,7 +42,6 @@ const Footer = () => {
                             </a>
                         </li>
                         <li><Link to="/careers">Careers</Link></li>
-                        <li><Link to="/admin/login">Admin</Link></li>
                     </ul>
                 </div>
 

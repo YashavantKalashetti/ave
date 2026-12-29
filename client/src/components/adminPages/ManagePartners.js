@@ -95,7 +95,9 @@ const ManagePartners = () => {
                 headers: { Authorization: `Bearer ${token()}` },
             });
             if (res.ok) {
-                toast.success('Partner removed');
+                const { cleanupWarning } = await res.json();
+                if (cleanupWarning) toast.warn(cleanupWarning);
+                else toast.success('Partner removed');
                 setPartners(p => p.filter(x => x._id !== id));
             } else {
                 const { error } = await res.json();

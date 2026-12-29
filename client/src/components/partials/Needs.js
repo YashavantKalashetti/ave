@@ -33,7 +33,7 @@ const Needs = () => {
     const [flipped, setFlipped] = useState(null);
 
     return (
-        <section style={{ background: '#fafafa', padding: '70px 20px' }}>
+        <section id="services" style={{ background: '#fafafa', padding: '70px 20px' }}>
 
             {/* Heading */}
             <div style={{ textAlign: 'center', marginBottom: '56px' }}>

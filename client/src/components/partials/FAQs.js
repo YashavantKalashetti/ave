@@ -39,7 +39,7 @@ const FaqsSection = () => {
 
   return (
     <section className="leading-relaxed mx-auto px-4 md:px-8" style={{ margin: 0, maxWidth: '100%', padding: '16px 20px 56px', background: '#ffffff' }}>
-      <div className="faq--container">
+      <div id="questions" className="faq--container">
         <div style={{ maxWidth: 720, margin: '0 auto' }}>
         <div className="text-center">
         <div style={{display: "flex", justifyContent: "center"}}> <h1 style={{padding: "10px", borderBottom:"2px solid #c8a96e", color: '#1d1d1f', margin: 0}}>Frequently Asked Questions</h1> </div>

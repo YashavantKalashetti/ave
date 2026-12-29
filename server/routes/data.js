@@ -2,9 +2,11 @@ require('dotenv').config()
 const express = require('express');
 const adminAuthentication = require('../middlewares/adminAuthentication');
 const Project = require('../models/project');
+const { kuulaLink } = require('./tours')
 const Quotation = require('../models/quotation');
 const { isEmail } = require('validator');
 const { default: mongoose } = require('mongoose');
+const cleanupImages = require('../services/cleanupImages')
 const uploadOnCloudinary = require('../services/Cloudinary');
 const sendEmail = require('../services/NodeMailer');
 
@@ -12,6 +14,33 @@ const upload = require('../services/Multer');
 
 
 const router = express.Router();
+
+const validService = value => ['', 'Construction', 'Interiors'].includes(value)
+function uploadLabels(body, count) {
+    if (body.photoLabels === undefined) return Array(count).fill('')
+    try {
+        const labels = JSON.parse(body.photoLabels)
+        return Array.isArray(labels) && labels.length === count && labels.every(validService) ? labels : null
+    } catch { return null }
+}
+
+router.patch('/photo-service/:id', adminAuthentication, async (req,res) => {
+    const { url, service } = req.body || {}
+    if (!mongoose.isObjectIdOrHexString(req.params.id) || typeof url !== 'string' || !url || !validService(service)) {
+        return res.status(400).json({error:'Choose a project photo and a valid service.'})
+    }
+    try {
+        const saved = await Project.findOneAndUpdate(
+            { _id:req.params.id, $or:[{mainPicture:url},{images:url}] },
+            [{ $set:{ photoServices:{ $concatArrays:[
+                { $filter:{input:{$ifNull:['$photoServices',[]]},cond:{$ne:['$$this.url',{$literal:url}]}} },
+                { $literal:service ? [{url,service}] : [] }
+            ] } } }], {new:true}
+        ).select('photoServices')
+        if (!saved) return res.status(404).json({error:'Photo does not belong to this project.'})
+        return res.json({photoServices:saved.photoServices})
+    } catch { return res.status(500).json({error:'Unable to save photo category.'}) }
+})
 
 const { notifyAdmins, buildClientReply } = require('../services/enquiryNotifications')
 
@@ -258,18 +287,24 @@ router.post('/newProject', adminAuthentication, upload.fields([
             return res.status(400).json({ error: 'Main picture is required' })
         }
 
+        const tourURL = req.body.tourURL ? kuulaLink(req.body.tourURL) : ''
+        if (tourURL === null) return res.status(400).json({error:'Use a public Kuula post or share link.'})
+        const galleryFiles = req.files?.extraImage || []
+        const labels = uploadLabels(req.body, galleryFiles.length)
+        if (!labels || !validService(req.body.mainService ?? '')) return res.status(400).json({error:'Invalid photo categories.'})
         const mainPicture = await uploadOnCloudinary(req.files.mainPicture[0].path)
         if (!mainPicture?.url) {
             return res.status(500).json({ error: 'Main picture upload failed. Check Cloudinary settings.' })
         }
 
-        const galleryFiles = req.files?.extraImage || []
+        const photoServices = req.body.mainService ? [{url:mainPicture.url,service:req.body.mainService}] : []
         const galleryUrls = []
 
-        for (const file of galleryFiles) {
+        for (const [index,file] of galleryFiles.entries()) {
             const uploaded = await uploadOnCloudinary(file.path)
             if (uploaded?.url) {
                 galleryUrls.push(uploaded.url)
+                if (labels[index]) photoServices.push({url:uploaded.url,service:labels[index]})
             }
         }
 
@@ -280,12 +315,14 @@ router.post('/newProject', adminAuthentication, upload.fields([
             duration: durationNum,
             description: description.trim(),
             videoURL: videoURL || '',
+            tourURL,
             videoType: videoType || 'youtube',
             instagramURL: instagramURL || '',
             facebookURL: facebookURL || '',
             status: status || 'in_progress',
             mainPicture: mainPicture.url,
             images: galleryUrls,
+            photoServices,
         })
 
         return res.status(201).json({
@@ -380,10 +417,17 @@ router.patch('/update-main-picture/:id', adminAuthentication, upload.single('mai
         const uploaded = await uploadOnCloudinary(req.file.path)
         if (!uploaded?.url) return res.status(500).json({ error: 'Image upload failed' })
 
+        const previousPicture = project.mainPicture
+        const labels = project.photoServices.filter(item => item.url !== previousPicture)
+        if (req.body.mainService) {
+            if (!validService(req.body.mainService)) return res.status(400).json({error:'Invalid photo category.'})
+            labels.push({url:uploaded.url,service:req.body.mainService})
+        }
+        project.photoServices = labels
         project.mainPicture = uploaded.url
         await project.save()
 
-        return res.status(200).json({ msg: 'Main picture updated', mainPicture: project.mainPicture })
+        return res.status(200).json({ msg: 'Main picture updated', ...await cleanupImages([previousPicture]), mainPicture: project.mainPicture, photoServices:project.photoServices })
     } catch (error) {
         return res.status(500).json({ error: error.message })
     }
@@ -483,6 +527,29 @@ router.patch('/update-video/:id', adminAuthentication, async (req, res) => {
 })
 
 // Reorder project gallery images
+router.patch('/stage-photos/:id', adminAuthentication, async (req, res) => {
+    const { id } = req.params
+    const photos = req.body?.stagePhotos
+    if (!mongoose.isObjectIdOrHexString(id) || !Array.isArray(photos) || photos.length !== 5 ||
+        photos.some(photo => typeof photo !== 'string')) {
+        return res.status(400).json({ error: 'Expected five gallery photo selections.' })
+    }
+    const selected = photos.filter(Boolean)
+    if (new Set(selected).size !== selected.length) {
+        return res.status(400).json({ error: 'Choose a different photo for each stage.' })
+    }
+    try {
+        const query = { _id: id }
+        if (selected.length) query.images = { $all: selected }
+        const saved = await Project.findOneAndUpdate(query, { $set: { stagePhotos: photos } },
+            { new: true, runValidators: true }).select('stagePhotos')
+        if (!saved) return res.status(400).json({ error: 'Refresh the project and select photos from its gallery.' })
+        return res.json({ stagePhotos: saved.stagePhotos })
+    } catch {
+        return res.status(500).json({ error: 'Could not save project stages.' })
+    }
+})
+
 router.patch('/reorder-images/:id', adminAuthentication, async (req, res) => {
     const { id } = req.params
     const { images } = req.body
@@ -523,18 +590,20 @@ router.delete('/delete-image/:id', adminAuthentication, async (req, res) => {
     if (!mongoose.Types.ObjectId.isValid(id)) {
         return res.status(400).json({ error: 'Invalid project ID' })
     }
-    if (!imageUrl) {
+    if (typeof imageUrl !== 'string' || !imageUrl) {
         return res.status(400).json({ error: 'Image URL is required' })
     }
 
     try {
-        const project = await Project.findById(id)
-        if (!project) return res.status(404).json({ error: 'Project not found' })
-
-        project.images = project.images.filter(img => img !== imageUrl)
-        await project.save()
-
-        return res.status(200).json({ msg: 'Image deleted successfully', images: project.images })
+        const match = { $literal: imageUrl }
+        const updated = await Project.findOneAndUpdate({ _id:id, images:imageUrl }, [{ $set: {
+            images: { $filter: { input: '$images', cond: { $ne: ['$$this', match] } } },
+            photoServices: { $filter: { input: { $ifNull: ['$photoServices', []] }, cond: { $ne: ['$$this.url', match] } } },
+            stagePhotos: { $map: { input: { $ifNull: ['$stagePhotos', []] },
+                in: { $cond: [{ $eq: ['$$this', match] }, '', '$$this'] } } }
+        } }], { new: true })
+        if (!updated) return res.status(404).json({ error: 'Project not found' })
+        return res.status(200).json({ msg: 'Image deleted successfully', ...await cleanupImages([imageUrl]), images: updated.images })
     } catch (error) {
         return res.status(500).json({ error: error.message })
     }
@@ -555,11 +624,14 @@ router.post('/add-photos/:id', adminAuthentication, upload.array('file', 50), as
             return res.status(404).json({ error: 'Project not found' })
         }
 
+        const labels = uploadLabels(req.body, req.files.length)
+        if (!labels) return res.status(400).json({error:'Invalid photo categories.'})
         const uploadedUrls = [];
-        for (const file of req.files) {
+        for (const [index,file] of req.files.entries()) {
             const globalLink = await uploadOnCloudinary(file.path);
             if (globalLink?.url) {
                 project.images.push(globalLink.url);
+                if (labels[index]) project.photoServices.push({url:globalLink.url,service:labels[index]})
                 uploadedUrls.push(globalLink.url);
             }
         }
@@ -610,7 +682,7 @@ router.delete('/project/:id', adminAuthentication, async (req, res) => {
     try {
         const project = await Project.findByIdAndDelete(id)
         if (!project) return res.status(404).json({ error: 'Project not found' })
-        return res.status(200).json({ msg: 'Project deleted successfully' })
+        return res.status(200).json({ msg: 'Project deleted successfully', ...await cleanupImages([project.mainPicture, ...project.images, ...project.stagePhotos]) })
     } catch (error) {
         return res.status(500).json({ error: error.message })
     }

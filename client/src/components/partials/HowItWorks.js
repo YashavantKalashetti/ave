@@ -232,7 +232,7 @@ const HowItWorks = () => {
             : (activeStep / (steps.length - 1)) * 100;
 
     return (
-        <section style={{ background: BG, padding: '70px 20px', overflow: 'visible' }}>
+        <section id="journey" style={{ background: BG, padding: '70px 20px', overflow: 'visible' }}>
             <style>{`
                 @keyframes journeyPulse {
                     0%, 100% { box-shadow: 0 0 0 4px ${BG}, 0 0 0 6px ${GOLD}55; }

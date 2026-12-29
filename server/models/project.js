@@ -29,6 +29,13 @@ const projectSchema = mongoose.Schema({
     images: {
         type: [String],
     },
+    stagePhotos: { type: [String], default: [] },
+    photoServices: [{
+        _id: false,
+        url: { type: String, required: true },
+        service: { type: String, enum: ['Construction', 'Interiors'], required: true },
+    }],
+    tourURL: { type: String, default: '' },
     videoURL:{
         type: String,
         default: ''

@@ -239,7 +239,7 @@ export default function Testimonials() {
 
     return (
         <div>
-            <section className="mt-2 mt-4" style={{ background: '#fafafa', padding: '56px 0 64px' }}>
+            <section id="reviews" className="mt-2 mt-4" style={{ background: '#fafafa', padding: '56px 0 64px' }}>
                 <style>{`
                     .testimonial-carousel-row {
                         display: flex;

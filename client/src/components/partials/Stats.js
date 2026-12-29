@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import carouselBg from '../../images/aashadow-image.jpg';
+import { imageUrl } from '../projectPages/galleryData';
 
 const FALLBACK_IMAGES = [
     'https://images.unsplash.com/photo-1622675363311-3e1904dc1885?ixlib=rb-4.0.3&auto=format&fit=crop&w=870&q=80',
@@ -63,7 +64,9 @@ const ProjectMarquee = ({ images, direction = 'rtl', paused = false }) => {
                         }}
                     >
                         <img
-                            src={src}
+                            src={imageUrl(src, 480)}
+                            loading="lazy"
+                            decoding="async"
                             alt="project"
                             style={{
                                 width: '100%',
@@ -79,7 +82,46 @@ const ProjectMarquee = ({ images, direction = 'rtl', paused = false }) => {
     );
 };
 
-export default () => {
+function useCountProgress(animate) {
+    const ref = useRef(null);
+    const [progress, setProgress] = useState(0);
+    useEffect(() => {
+        if (!animate) return;
+        if (!window.IntersectionObserver || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            setProgress(1);
+            return;
+        }
+        let frame;
+        const observer = new IntersectionObserver(([entry]) => {
+            if (!entry.isIntersecting) return;
+            observer.disconnect();
+            const start = performance.now();
+            const tick = now => {
+                const t = Math.min(1, Math.max(0, (now - start) / 7000));
+                setProgress(t);
+                if (t < 1) frame = requestAnimationFrame(tick);
+            };
+            frame = requestAnimationFrame(tick);
+        }, { threshold: 0.5 });
+        observer.observe(ref.current);
+        return () => {
+            observer.disconnect();
+            cancelAnimationFrame(frame);
+        };
+    }, [animate]);
+    return [ref, progress];
+}
+
+function CountUp({ value, progress }) {
+    const count = Math.floor(parseInt(value, 10) * progress);
+    return <span style={{ fontVariantNumeric: 'tabular-nums' }}>
+        <span aria-hidden="true">{count}{value.endsWith('+') ? '+' : ''}</span>
+        <span className="visually-hidden">{value}</span>
+    </span>;
+}
+
+export default function Stats({ animate = false }) {
+    const [statsRef, progress] = useCountProgress(animate);
     const [projectImages, setProjectImages] = useState([]);
     const [carouselPaused, setCarouselPaused] = useState(false);
 
@@ -181,6 +223,7 @@ export default () => {
                     </div>
                     <div className="flex-none mt-6 md:mt-0 lg:mt-6" style={{ margin: '20px' }}>
                         <ul
+                            ref={statsRef}
                             className="inline-grid gap-y-8 gap-x-14 grid-cols-2"
                             style={{
                                 listStyleType: 'none',
@@ -191,7 +234,9 @@ export default () => {
                         >
                             {stats.map((item, idx) => (
                                 <li key={idx} className="stat-holder">
-                                    <h4 className="text-4xl text-indigo-600 font-semibold">{item.data}</h4>
+                                    <h4 className="text-4xl text-indigo-600 font-semibold">
+                                        {animate ? <CountUp value={item.data} progress={progress}/> : item.data}
+                                    </h4>
                                     <p className="font-medium">{item.title}</p>
                                 </li>
                             ))}

@@ -1,6 +1,8 @@
-import { Link } from "react-router-dom";
+import ProjectTile from './ProjectTile';
 import { useEffect, useState } from "react";
 import Loader from 'react-js-loader';
+import { usePreview } from '../PortfolioPreview';
+import { ProjectExplorer } from './ProjectExplorer';
 
 const STATUS_LABELS = {
     all:         { label: 'All Projects', icon: '🏗️',  color: '#c8a96e', dark: '#1a1a1a' },
@@ -9,6 +11,7 @@ const STATUS_LABELS = {
 };
 
 const AllProjects = () => {
+    const preview = usePreview();
     const [projects, setProjects] = useState([]);
     const [errorMessage, setError] = useState(null);
     const [loading, setLoading] = useState(false);
@@ -40,9 +43,8 @@ const AllProjects = () => {
         getProjects();
     }, []);
 
-    const filtered = filter === 'all'
-        ? projects
-        : projects.filter(p => p.status === filter);
+    if (preview) return <ProjectExplorer projects={projects} loading={loading} error={errorMessage}/>;
+    const filtered = filter === 'all' ? projects : projects.filter(p => p.status === filter);
 
     const getCount = (val) => val === 'all' ? projects.length : projects.filter(p => p.status === val).length;
 
@@ -101,40 +103,11 @@ const AllProjects = () => {
                 </div>
             ) : (
                 <div className="grid-gallery">
-                    {filtered.length > 0 ? filtered.map((project, index) => (
-                        <div className="grid-item" key={project._id}>
-                            <Link to={`/projects/${project._id}`} style={{ textDecoration: 'none' }}>
-                                <div className="project-card">
-                                    <div className="image-box">
-                                        <img src={project.mainPicture} alt="project" />
-                                        {/* Status badge */}
-                                        <span style={{
-                                            position: 'absolute',
-                                            top: '10px',
-                                            left: '10px',
-                                            background: project.status === 'completed' ? '#16a34a' : '#d97706',
-                                            color: '#fff',
-                                            fontSize: '0.7rem',
-                                            fontWeight: 700,
-                                            padding: '3px 10px',
-                                            borderRadius: '20px',
-                                            letterSpacing: '0.06em',
-                                            textTransform: 'uppercase',
-                                        }}>
-                                            {project.status === 'completed' ? '✓ Completed' : '⏳ In Progress'}
-                                        </span>
-                                    </div>
-                                    <div className="content dflex-jac" style={{ flexDirection: 'column' }}>
-                                        <h2 style={{ color: '#ffffff', margin: '0 0 6px' }}>{project.name}</h2>
-                                        <p style={{ color: '#f5f5f7', margin: '0 0 10px' }}>{project.location}</p>
-                                        <h5 style={{ color: '#c8a96e', margin: 0, fontWeight: 700, letterSpacing: '0.04em' }}>Click to view Project</h5>
-                                    </div>
-                                </div>
-                            </Link>
-                        </div>
+                    {filtered.length > 0 ? filtered.map((project) => (
+                        <ProjectTile key={project._id} project={project} preview={preview}/>
                     )) : (
                         <div style={{ textAlign: 'center', padding: '60px 20px', width: '100%' }}>
-                            <h4 style={{ color: '#888' }}>No {STATUS_LABELS[filter].label.toLowerCase()} found.</h4>
+                            <h4 style={{ color: '#666' }}>No matching projects found.</h4>
                         </div>
                     )}
 

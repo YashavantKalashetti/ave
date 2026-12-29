@@ -45,6 +45,7 @@ app.post('/', (req, res) => {
 
 app.use('/api/auth/', homeRoute)
 app.use('/api/data/', dataRoute)
+app.use('/api/tours', require('./routes/tours').router)
 app.use('/api/partners/', partnersRoute)
 app.use('/api/testimonials/', testimonialsRoute)
 app.use('/api/boq/', boqRoute)

@@ -1,0 +1,29 @@
+.pf-story { color:#28231c; text-align:left; overflow-wrap:anywhere; }
+.pf-label { font:600 12px/1.5 system-ui; color:#88632a; text-transform:uppercase; letter-spacing:.16em; }
+.pf-story h2 { font:400 clamp(32px,4vw,56px)/1.1 Georgia,serif; margin:12px 0 28px; }
+.pf-tabs { display:flex; justify-content:center; flex-wrap:wrap; gap:8px; margin:22px 10px 0; }
+.pf-tabs button { background:transparent; color:#382d1e; border:1px solid #baaa91; padding:10px 16px; text-transform:capitalize; border-radius:30px; }
+.pf-tabs button[aria-pressed=true] { color:white; background:#29251e; }
+.pf-story { margin:50px auto; width:min(1100px,90%); }
+.pf-story dl { display:flex; gap:24px; flex-wrap:wrap; padding:24px; background:#f7f3eb; }
+.pf-story dl div { flex:1 1 170px; }
+.pf-story dt { font-size:14px; color:#795a30; }
+.pf-story dd { font-size:20px; margin:0; }
+.pf-description { max-width:75ch; margin:32px 0; line-height:1.75; }
+.pf-description img { max-width:100%; height:auto; }
+.pf-story h3 { margin:44px 0 18px; font:400 clamp(26px,3vw,38px) Georgia,serif; }
+.pf-compare { position:relative; height:clamp(320px,65vh,680px); overflow:hidden; background:#231f1c; }
+.pf-compare img,.pf-compare input { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:#231f1c; }
+.pf-compare span { position:absolute; top:14px; left:14px; background:#17130ed9; color:white; padding:6px 12px; font-size:14px; }
+.pf-compare span+span { left:auto; right:14px; }
+.pf-compare div { position:absolute; height:100%; width:3px; background:white; }
+.pf-compare b { position:absolute; top:50%; transform:translate(-50%,-50%); border-radius:50%; background:white; padding:10px 14px; font-size:22px; }
+.pf-compare input { opacity:0; cursor:ew-resize; margin:0; touch-action:pan-y; }
+.pf-compare:focus-within { outline:3px solid #b18848; }
+.pf-stages { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr)); list-style:none; gap:14px; padding:0; margin:28px 0; }
+.pf-stages li { display:flex; flex-direction:column; border-top:2px solid #bc975d; padding-top:12px; gap:12px; }
+.pf-stages img { width:100%; aspect-ratio:4/5; object-fit:cover; margin-top:auto; }
+@media(max-width:850px) {
+  .pf-stages { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .pf-tabs button { padding:10px; font-size:14px; }
+}

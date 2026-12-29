@@ -3,6 +3,7 @@ const express = require('express')
 const adminAuthentication = require('../middlewares/adminAuthentication')
 const Testimonial = require('../models/testimonial')
 const { default: mongoose } = require('mongoose')
+const cleanupImages = require('../services/cleanupImages')
 const uploadOnCloudinary = require('../services/Cloudinary')
 const upload = require('../services/Multer')
 
@@ -95,7 +96,10 @@ router.patch('/:id', upload.single('image'), adminAuthentication, async (req, re
             updates.youtubeURL = url
             if (req.file) {
                 const uploaded = await uploadOnCloudinary(req.file.path)
-                if (uploaded?.url) updates.imageUrl = uploaded.secure_url || uploaded.url
+                if (!uploaded?.url) return res.status(500).json({error:'Image upload failed'})
+                updates.imageUrl = uploaded.secure_url || uploaded.url
+            } else if (String(req.body.removeImage) === 'true') {
+                updates.imageUrl = ''
             }
         } else {
             updates.youtubeURL = ''
@@ -110,8 +114,12 @@ router.patch('/:id', upload.single('image'), adminAuthentication, async (req, re
             }
         }
 
-        const testimonial = await Testimonial.findByIdAndUpdate(id, updates, { new: true })
-        return res.status(200).json({ msg: 'Review updated successfully', testimonial })
+        const testimonial = await Testimonial.findOneAndUpdate(
+            { _id:id, imageUrl:existing.imageUrl }, updates, { new:true }
+        )
+        if (!testimonial) return res.status(409).json({error:'Review changed. Refresh and try again.'})
+        const cleanup = existing.imageUrl !== testimonial.imageUrl ? await cleanupImages([existing.imageUrl]) : {}
+        return res.status(200).json({ msg: 'Review updated successfully', testimonial, ...cleanup })
     } catch (error) {
         return res.status(500).json({ error: error.message })
     }
@@ -127,7 +135,7 @@ router.delete('/:id', adminAuthentication, async (req, res) => {
     try {
         const deleted = await Testimonial.findByIdAndDelete(id)
         if (!deleted) return res.status(404).json({ error: 'Review not found' })
-        return res.status(200).json({ msg: 'Review deleted successfully' })
+        return res.status(200).json({ msg: 'Review deleted successfully', ...await cleanupImages([deleted.imageUrl]) })
     } catch (error) {
         return res.status(500).json({ error: error.message })
     }

@@ -5,6 +5,21 @@ import DOMPurify from 'dompurify';
 // import QuiltedImageList from "./PhotoGrid";
 import WovenImageList from "./PhotoGrid";
 import { AuthContext } from "../../contexts/AuthContext";
+import { CaseStudy, usePreview } from '../PortfolioPreview';
+import { ProjectGallery } from './ProjectExplorer';
+
+function youtubeEmbed(value) {
+    try {
+        const url = new URL(value);
+        const host = url.hostname.replace(/^(www|m)\./, '');
+        if (!['youtube.com','youtube-nocookie.com','youtu.be'].includes(host)) return undefined;
+        const [,kind,video] = url.pathname.split('/');
+        const id = host === 'youtu.be' ? kind : kind === 'watch' ? url.searchParams.get('v') : video;
+        if (!id || !/^[\w-]{11}$/.test(id)) return undefined;
+        if (kind === 'embed' && url.protocol === 'https:') return url.href;
+        return 'https://www.youtube.com/embed/' + id;
+    } catch { return undefined; }
+}
 
 function InstagramVideo({ url }) {
     const frame = useRef(null);
@@ -48,6 +63,7 @@ const Project = () => {
     const { user } = useContext(AuthContext)
 
     const { id } = useParams();
+    const preview = usePreview();
     
     const [project, setState] = useState({
         projectName: '',
@@ -70,18 +86,18 @@ const Project = () => {
 
 
     useEffect(() => {
+        const controller = new AbortController();
         const getProject = async ()=>{
 
             try {
                 setLoading(true)
                 setError('')
                 const response = await fetch(`/api/data/${id}`,{
-                    method: 'GET'
+                    method: 'GET', signal: controller.signal
                   })
               
                   if(response.ok){
                     const { project } = await response.json()
-                    console.table(project)
                     setState({
                         projectName: project?.name,
                         location: project?.location,
@@ -90,26 +106,29 @@ const Project = () => {
                         description: DOMPurify.sanitize(project.description),
                         mainPicture: project?.mainPicture,
                         images: Array.isArray(project?.images) ? project.images.filter(Boolean) : [],
+                        stagePhotos: project.stagePhotos || [],
+                        photoServices: project.photoServices || [],
                         videoURL: project?.videoURL,
+                        tourURL: project?.tourURL,
                         videoType: project?.videoType || 'youtube',
                         instagramURL: project?.instagramURL || '',
                         facebookURL: project?.facebookURL || '',
                         featured: project?.featured || false,
                         featuredOrder: project?.featuredOrder || 0,
                       });
-                      console.log(project)
                   }else{
                     const { error } = await response.json()
                     setError(error)
                   }
             } catch (error) {
-                setError(error.message)
+                if (!controller.signal.aborted) setError(error.message)
             }finally{
-                setLoading(false)
+                if (!controller.signal.aborted) setLoading(false)
             }
         }
     
         getProject();
+        return () => controller.abort();
       },[id]);
 
 
@@ -123,7 +142,7 @@ const Project = () => {
         return(
             <div className="container mt-5">
                 <Link
-                    to="/projects"
+                    to={preview ? "/projects?design=preview" : "/projects"}
                     style={{
                         display: 'inline-flex', alignItems: 'center', gap: 8,
                         color: '#c8a96e', textDecoration: 'none',
@@ -169,9 +188,9 @@ const Project = () => {
                 }
             </div>
 
-            <div className="dflex-jac" style={{color:"black"}}> 
+            {!preview && <div className="dflex-jac" style={{color:"black"}}>
                 <div className="gradient" style={{margin: "20px 0px",padding:'5px',borderBottom:"4.5px solid rgb(252, 81, 81)"}}> {project.projectName} </div>
-            </div>
+            </div>}
 
             {project.videoURL && (
                 <div className="dflex-jac" style={{ margin: '30px 0px' }}>
@@ -180,8 +199,8 @@ const Project = () => {
                     ) : (
                         <iframe
                             width="78%"
-                            style={{ aspectRatio: '4/2', maxWidth: '1200px' }}
-                            src={project.videoURL}
+                            style={{ aspectRatio: '16/9', maxWidth: '1200px' }}
+                            src={youtubeEmbed(project.videoURL)}
                             title="YouTube video player"
                             frameBorder="0"
                             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -227,6 +246,7 @@ const Project = () => {
                 </div>
             )}
 
+            {preview ? <CaseStudy key={`story-${id}`} project={project} id={id}/> : <>
             <div className="dflex-jac" style={{flexDirection:"column"}} >
                 <h3 style={{margin: "10px 0px 0px 0px",padding:'5px', color:"orange"}}> Site Details </h3>
 
@@ -247,13 +267,14 @@ const Project = () => {
                 </div>
 
 
-            <div className="dflex-jac mt-5">
+            </>}
+            {preview ? <ProjectGallery key={`gallery-${id}`} project={project} id={id}/> : <div className="dflex-jac mt-5">
                 <WovenImageList images={project.images} />
-            </div>
+            </div>}
 
             <div style={{ display: 'flex', justifyContent: 'center', padding: '40px 20px 56px' }}>
                 <Link
-                    to="/projects"
+                    to={preview ? "/projects?design=preview" : "/projects"}
                     style={{
                         display: 'inline-flex', alignItems: 'center', gap: 10,
                         background: '#1d1d1f', color: '#fff',

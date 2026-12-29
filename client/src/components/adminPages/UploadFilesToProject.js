@@ -2,11 +2,56 @@ import React, { useEffect, useState } from 'react';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { Link, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import { stages } from '../PortfolioPreview';
+import { SavedCategory, usePhotoLabels } from './PhotoService';
+import { ProjectTourEditor } from '../Tours';
 import Loader from 'react-js-loader';
 import WovenImageList from '../projectPages/PhotoGrid';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 
+function StageEditor({ project, token, onSaved }) {
+    const [choices, setChoices] = useState(() => stages.map((_, i) => project.stagePhotos?.[i] || ''));
+    const [saving, setSaving] = useState(false);
+    const images = project.images || [];
+    const selected = choices.map(url => images.includes(url) ? url : '');
+    const save = async () => {
+        setSaving(true);
+        try {
+            const res = await fetch(`/api/data/stage-photos/${project._id}`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token()}` },
+                body: JSON.stringify({ stagePhotos: selected })
+            });
+            const data = await res.json();
+            if (!res.ok) return toast.error(data.error || 'Unable to save stages');
+            onSaved(data.stagePhotos);
+            toast.success('Project stages saved');
+        } catch {
+            toast.error('Could not save project stages. Please retry.');
+        } finally {
+            setSaving(false);
+        }
+    };
+    return <section className="my-4">
+        <h3>Construction timeline</h3>
+        <p>Upload photos to the project gallery below, then assign each photo to a stage. Site preparation and handover form the before-and-after comparison. Empty stages stay hidden.</p>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(165px,100%),1fr))',gap:16}}>
+            {stages.map((stage,i) => <label key={stage}>{stage}
+                <select className="form-select my-2" disabled={saving} value={selected[i]} onChange={e => {
+                    const url = e.target.value;
+                    setChoices(selected.map((old,j) => i === j ? url : old));
+                }}>
+                    <option value="">No photo</option>
+                    {images.map((url,j) => <option key={url} value={url} disabled={selected.includes(url) && selected[i] !== url}>Photo {j+1}</option>)}
+                </select>
+                {selected[i] && <img src={selected[i].replace('http://res.cloudinary.com/', 'https://res.cloudinary.com/')}
+                    alt={stage} style={{width:'100%',height:150,objectFit:'contain'}}/>}
+            </label>)}
+        </div>
+        <button type="button" className="btn btn-dark mt-3" disabled={saving} onClick={save}>{saving ? 'Saving…' : 'Save stages'}</button>
+    </section>;
+}
 const quillModules = {
     toolbar: [
         ['bold', 'italic', 'underline', 'strike'],
@@ -28,6 +73,7 @@ const quillFormats = [
 
 function FileUpload() {
     const { id } = useParams();
+    const labels = usePhotoLabels();
 
     const [project, setProject] = useState(null);
     const [loading, setLoading] = useState(false);
@@ -154,6 +200,7 @@ function FileUpload() {
         if (!newMainPic) return toast.warn('Select an image first');
         const formData = new FormData();
         formData.append('mainPicture', newMainPic);
+        formData.append('mainService', labels.read(newMainPic));
         try {
             setMainPicLoading(true);
             toast.loading('Uploading...');
@@ -164,9 +211,10 @@ function FileUpload() {
             });
             toast.dismiss();
             if (res.ok) {
-                const { mainPicture } = await res.json();
-                toast.success('Main image updated');
-                setProject(p => ({ ...p, mainPicture }));
+                const { mainPicture, photoServices, cleanupWarning } = await res.json();
+                if (cleanupWarning) toast.warn(cleanupWarning);
+                else toast.success('Main image updated');
+                setProject(p => ({ ...p, mainPicture, photoServices }));
                 setNewMainPic(null);
             } else {
                 const { error } = await res.json();
@@ -207,6 +255,7 @@ function FileUpload() {
     const uploadBatch = async (batch) => {
         const formData = new FormData();
         batch.forEach((f) => formData.append('file', f));
+        formData.append('photoLabels', labels.batch(batch));
         const res = await fetch(`/api/data/add-photos/${id}`, {
             method: 'POST',
             headers: { Authorization: `Bearer ${token()}` },
@@ -260,8 +309,11 @@ function FileUpload() {
                 body: JSON.stringify({ imageUrl }),
             });
             if (res.ok) {
-                toast.success('Image deleted');
-                setProject(p => ({ ...p, images: p.images.filter(img => img !== imageUrl) }));
+                const { cleanupWarning } = await res.json();
+                if (cleanupWarning) toast.warn(cleanupWarning);
+                else toast.success('Image deleted');
+                setProject(p => ({ ...p, images: p.images.filter(img => img !== imageUrl),
+                    photoServices: p.photoServices?.filter(item => item.url !== imageUrl) }));
             } else {
                 const { error } = await res.json();
                 toast.error(error || 'Delete failed');
@@ -493,6 +545,7 @@ function FileUpload() {
             <div style={{ margin: '0 5% 28px', display: 'flex', flexWrap: 'wrap', gap: 32, alignItems: 'flex-start' }}>
                 <div>
                     <h3 style={{ color: 'orange', marginBottom: 10 }}>Main Image</h3>
+                    {project?.mainPicture && <SavedCategory project={project} url={project.mainPicture} setProject={setProject} label="main image"/>}
                     {project?.mainPicture && (
                         <img src={project.mainPicture} alt="main"
                             style={{ width: 220, height: 160, objectFit: 'cover', borderRadius: 8, display: 'block', marginBottom: 12 }} />
@@ -506,6 +559,7 @@ function FileUpload() {
                     <form onSubmit={handleUpdateMainPicture} style={{ display: 'flex', flexDirection: 'column', gap: 10, maxWidth: 400 }}>
                         <input className="form-control" type="file" accept="image/*"
                             onChange={e => setNewMainPic(e.target.files[0])} />
+                        {labels.picker(newMainPic, mainPicLoading)}
                         {newMainPic && (
                             <img src={URL.createObjectURL(newMainPic)} alt="preview"
                                 style={{ width: 180, height: 120, objectFit: 'cover', borderRadius: 6, border: '2px dashed orange' }} />
@@ -518,6 +572,7 @@ function FileUpload() {
                 </div>
             </div>
 
+            {project && <ProjectTourEditor key={project._id} project={project}/>}
             {/* Status + Video in one row */}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, margin: '24px 5%' }}>
 
@@ -535,6 +590,8 @@ function FileUpload() {
                     </div>
                 </div>
 
+                {project && <StageEditor key={project._id} project={project} token={token}
+                    onSaved={stagePhotos => setProject(p => ({...p,stagePhotos}))}/>}
                 {/* Video URL */}
                 <div style={{ flex: 2, minWidth: 280 }}>
                     <h3 style={{ color: 'orange', marginBottom: 10 }}>Video / Post</h3>
@@ -706,6 +763,7 @@ function FileUpload() {
                                         pointerEvents: 'none',
                                     }}
                                 />
+                                <SavedCategory project={project} url={img} setProject={setProject} label={'photo '+(i+1)}/>
                                 <button
                                     type="button"
                                     onClick={() => handleDeleteImage(img)}
@@ -820,6 +878,7 @@ function FileUpload() {
                                             border: '1px solid #ddd',
                                         }}
                                     />
+                                    {labels.picker(file, uploadLoading)}
                                     <button
                                         type="button"
                                         onClick={() => handleFileRemove(i)}

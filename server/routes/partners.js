@@ -3,6 +3,7 @@ const express = require('express')
 const adminAuthentication = require('../middlewares/adminAuthentication')
 const Partner = require('../models/partner')
 const { default: mongoose } = require('mongoose')
+const cleanupImages = require('../services/cleanupImages')
 const uploadOnCloudinary = require('../services/Cloudinary')
 const upload = require('../services/Multer')
 
@@ -44,7 +45,7 @@ router.delete('/:id', adminAuthentication, async (req, res) => {
     try {
         const deleted = await Partner.findByIdAndDelete(id)
         if (!deleted) return res.status(404).json({ error: 'Partner not found' })
-        return res.status(200).json({ msg: 'Partner deleted successfully' })
+        return res.status(200).json({ msg: 'Partner deleted successfully', ...await cleanupImages([deleted.logo]) })
     } catch (error) {
         return res.status(500).json({ error: error.message })
     }

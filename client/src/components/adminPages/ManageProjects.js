@@ -5,6 +5,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
 import AddPhotoAlternateIcon from '@mui/icons-material/AddPhotoAlternate';
 import { adminAuthHeaders } from '../../utils/adminAuth';
+import { usePhotoLabels } from './PhotoService';
 
 const GOLD = '#c8a96e';
 
@@ -22,6 +23,7 @@ const emptyEditForm = {
 };
 
 const ManageProjects = () => {
+    const labels = usePhotoLabels();
     const [projects, setProjects] = useState([]);
     const [loading, setLoading] = useState(false);
     const [filter, setFilter] = useState('all');
@@ -109,6 +111,7 @@ const ManageProjects = () => {
             for (let i = 0; i < pendingFiles.length; i += BATCH) {
                 const batch = pendingFiles.slice(i, i + BATCH);
                 const formData = new FormData();
+                formData.append('photoLabels', labels.batch(batch));
                 batch.forEach((file) => formData.append('file', file));
                 const res = await fetch(`/api/data/add-photos/${projectId}`, {
                     method: 'POST',
@@ -146,7 +149,9 @@ const ManageProjects = () => {
                 headers: { Authorization: `Bearer ${token()}` },
             });
             if (res.ok) {
-                toast.success('Project deleted');
+                const { cleanupWarning } = await res.json();
+                if (cleanupWarning) toast.warn(cleanupWarning);
+                else toast.success('Project deleted');
                 setProjects((prev) => prev.filter((p) => p._id !== id));
                 if (editingId === id) {
                     setEditingId(null);
@@ -238,28 +243,25 @@ const ManageProjects = () => {
             <h2 style={{ borderBottom: `3px solid ${GOLD}`, paddingBottom: 8, marginBottom: 28 }}>
                 Manage Projects
             </h2>
-
-            <div style={{
-                background: '#f8f5f0',
-                borderRadius: 8,
-                padding: 24,
-                marginBottom: 36,
-                maxWidth: 560,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 12,
-            }}>
-                <h5 style={{ marginBottom: 0 }}>Add Project</h5>
-                <p style={{ margin: 0, color: '#666', fontSize: '0.9rem', lineHeight: 1.5 }}>
-                    Create a project first, then use <strong>Add Images</strong> on that project to upload gallery photos.
-                </p>
-                <Link
-                    to="/admin/add-project"
-                    className="btn btn-warning"
-                    style={{ fontWeight: 700, alignSelf: 'flex-start' }}
-                >
-                    + Add New Project
-                </Link>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 360px), 1fr))', gap: 20, maxWidth: 1140, marginBottom: 36 }}>
+                {[
+                    {
+                        title: 'Add Project', path: '/admin/add-project', button: '+ Add New Project',
+                        description: <>Create a project first, then use <strong>Add Images</strong> on that project to upload gallery photos.</>,
+                    },
+                    {
+                        title: 'Add Walkthrough', path: '/admin/tours', button: '+ Add Walkthrough',
+                        description: 'Add a standalone 360° walkthrough with a title and a Kuula link. No project is required.',
+                    },
+                ].map(({ title, path, button, description }) => (
+                    <div key={path} style={{ background: '#f8f5f0', borderRadius: 8, padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
+                        <h5 style={{ marginBottom: 0 }}>{title}</h5>
+                        <p style={{ margin: 0, color: '#666', fontSize: '0.9rem', lineHeight: 1.5 }}>{description}</p>
+                        <Link to={path} className="btn btn-warning" style={{ fontWeight: 700, alignSelf: 'flex-start', marginTop: 'auto' }}>
+                            {button}
+                        </Link>
+                    </div>
+                ))}
             </div>
 
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginBottom: 20 }}>
@@ -690,6 +692,7 @@ const ManageProjects = () => {
                                                         >
                                                             ×
                                                         </button>
+                                                        {labels.picker(file, Boolean(uploadingId))}
                                                     </div>
                                                 ))}
                                             </div>
