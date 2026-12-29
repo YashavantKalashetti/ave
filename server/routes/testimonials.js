@@ -14,11 +14,11 @@ router.get('/', async (req, res) => {
         const testimonials = await Testimonial.find().sort({ createdAt: -1 })
         return res.status(200).json({ testimonials })
     } catch (error) {
-        return res.status(500).json({ error: error.message })
+        return res.status(500).json({ error: 'Unable to process request.' })
     }
 })
 
-router.post('/', upload.single('image'), adminAuthentication, async (req, res) => {
+router.post('/', adminAuthentication, upload.single('image'), async (req, res) => {
     const { name, role, quote, mediaType, youtubeURL } = req.body
 
     if (!name?.trim() || !quote?.trim()) {
@@ -55,11 +55,11 @@ router.post('/', upload.single('image'), adminAuthentication, async (req, res) =
 
         return res.status(201).json({ msg: 'Review added successfully', testimonial })
     } catch (error) {
-        return res.status(500).json({ error: error.message })
+        return res.status(500).json({ error: 'Unable to process request.' })
     }
 })
 
-router.patch('/:id', upload.single('image'), adminAuthentication, async (req, res) => {
+router.patch('/:id', adminAuthentication, upload.single('image'), async (req, res) => {
     const { id } = req.params
 
     if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -121,7 +121,7 @@ router.patch('/:id', upload.single('image'), adminAuthentication, async (req, re
         const cleanup = existing.imageUrl !== testimonial.imageUrl ? await cleanupImages([existing.imageUrl]) : {}
         return res.status(200).json({ msg: 'Review updated successfully', testimonial, ...cleanup })
     } catch (error) {
-        return res.status(500).json({ error: error.message })
+        return res.status(500).json({ error: 'Unable to process request.' })
     }
 })
 
@@ -137,7 +137,7 @@ router.delete('/:id', adminAuthentication, async (req, res) => {
         if (!deleted) return res.status(404).json({ error: 'Review not found' })
         return res.status(200).json({ msg: 'Review deleted successfully', ...await cleanupImages([deleted.imageUrl]) })
     } catch (error) {
-        return res.status(500).json({ error: error.message })
+        return res.status(500).json({ error: 'Unable to process request.' })
     }
 })
 

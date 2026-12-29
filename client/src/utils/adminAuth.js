@@ -10,8 +10,9 @@ export const getAdminToken = () => {
 export const isJwtExpired = (token) => {
     if (!token || token.split('.').length < 2) return true
     try {
-        const payload = JSON.parse(atob(token.split('.')[1]))
-        return typeof payload.exp === 'number' && payload.exp * 1000 < Date.now() + 5000
+        const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))
+        if (typeof payload.exp !== 'number' || typeof payload.iat !== 'number') return true
+        return Math.min(payload.exp, payload.iat + 8 * 3600) * 1000 < Date.now() + 5000
     } catch {
         return true
     }

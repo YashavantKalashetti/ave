@@ -42,7 +42,8 @@ const adminSchema = mongoose.Schema({
     }
 },{timestamps : true})
 
-adminSchema.pre("save",async function(next){
+adminSchema.pre("save",async function(){
+    if (!this.isModified('password')) return
     const user = this;
 
     try {
@@ -54,7 +55,7 @@ adminSchema.pre("save",async function(next){
         throw new Error("user cannot be created")
     }
 
-    next();
+
 })
 
 const Admin = mongoose.model('Admin', adminSchema);

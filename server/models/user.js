@@ -27,25 +27,17 @@ const userSchema = mongoose.Schema({
     }
 }, {timestamps: true})
 
-userSchema.pre("save",async function(next){
+userSchema.pre("save",async function(){
+    if (!this.isModified('password')) return
 
     const user = this;
 
     const salt = randomBytes(16).toString();
 
-    try {
-        const hashedPassword = createHmac('sha256',salt)
-        .update(user.password)
-        .digest('hex'); 
+    this.password = createHmac('sha256',salt).update(user.password).digest('hex')
+    this.salt = salt
 
-        this.salt = salt;
-        this.password = hashedPassword;
 
-    } catch (error) {
-        console.log(error.message)
-    }
-    
-    next();
 })
 
 

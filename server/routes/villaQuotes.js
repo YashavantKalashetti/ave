@@ -35,7 +35,7 @@ router.get('/', adminAuthentication, async (req, res) => {
         const quotes = await VillaQuote.find().sort({ updatedAt: -1 })
         return res.status(200).json({ quotes })
     } catch (error) {
-        return res.status(500).json({ error: error.message })
+        return res.status(500).json({ error: 'Unable to process request.' })
     }
 })
 
@@ -48,7 +48,7 @@ router.get('/:id', adminAuthentication, async (req, res) => {
         if (!quote) return res.status(404).json({ error: 'Quotation not found' })
         return res.status(200).json({ quote })
     } catch (error) {
-        return res.status(500).json({ error: error.message })
+        return res.status(500).json({ error: 'Unable to process request.' })
     }
 })
 
@@ -91,7 +91,7 @@ router.delete('/:id', adminAuthentication, async (req, res) => {
         await VillaQuote.findByIdAndDelete(req.params.id)
         return res.status(200).json({ msg: 'Quotation deleted' })
     } catch (error) {
-        return res.status(500).json({ error: error.message })
+        return res.status(500).json({ error: 'Unable to process request.' })
     }
 })
 

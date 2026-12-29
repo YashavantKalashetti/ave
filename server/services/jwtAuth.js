@@ -27,10 +27,10 @@ const signAdminToken = (admin) =>
     jwt.sign(
         { _id: String(admin._id), isAdmin: true },
         jwtSecret(),
-        { expiresIn: '30d' }
+        { expiresIn: '8h' }
     )
 
-const verifyAdminToken = (token) => jwt.verify(String(token || '').trim(), jwtSecret())
+const verifyAdminToken = (token) => jwt.verify(String(token || '').trim(), jwtSecret(), { algorithms: ['HS256'], maxAge: '8h' })
 
 module.exports = {
     extractToken,

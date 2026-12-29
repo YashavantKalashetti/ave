@@ -50,7 +50,6 @@ const QuotationForm = () => {
 
       if(response.ok){
         const { OTP } = await response.json()
-        console.log("OTP: ",OTP)
         setServerOTP(OTP)
         setOtpVerification(true)
       }else{
@@ -141,7 +140,7 @@ const QuotationForm = () => {
           Name:
           <input className='input-areas' type="text" name="name" value={formData.name} onChange={handleChange} required/>
         </label>
-        
+
         <label className='q-form_label '>
           Email:
           <input className='input-areas' type="email" name="email" value={formData.email} onChange={handleChange} required />
@@ -154,7 +153,7 @@ const QuotationForm = () => {
           Dimensions of House:
           <input className='input-areas' type="text" name="dimensions" value={formData.dimensions} onChange={handleChange} required />
         </label>
-        
+
         <label className='q-form_label '>
           Mobile No:
           <input className='input-areas' type="number" name="mobileNo" value={formData.mobileNo} onChange={handleChange} required />

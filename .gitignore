@@ -3,7 +3,6 @@ server/node_modules
 /server/.env
 .env
 .env.*
-!.env.example
 node_modules/
 build/
 *.log
@@ -16,3 +15,26 @@ uploads/
 /AVE-Enquiry-Temporary.png
 /AVE-Email-Signature.html
 /AVE CONSTRUCTION AND INTERIORS PPT.pdf
+
+# Local secrets and credentials
+*.env
+*.env.*
+.envrc
+.netrc
+*.jks
+*.keystore
+*.ppk
+id_rsa
+id_ed25519
+credentials
+credentials.*
+secrets
+secrets.*
+service-account*.json
+serviceAccount*.json
+*-firebase-adminsdk-*.json
+.aws/
+.ssh/
+.netlify/
+.release-ave/
+!.env.example

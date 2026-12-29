@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+deny() { echo "AVE commit blocked: $1" >&2; exit 1; }
+paths=$(git -c core.quotePath=false diff --cached --no-renames --name-only --diff-filter=ACMT) || deny "cannot inspect staged paths"
+if printf '%s\n' "$paths" | grep -vE '(^|/)\.env\.example$' | grep -Ei '(^|/)(.*\.env(\..*)?|\.envrc|\.npmrc|\.netrc|id_rsa|id_ed25519|(credentials|secrets)(\..*)?|service-?account.*\.json|.*-firebase-adminsdk-.*\.json|.*\.(pem|key|p12|pfx|jks|keystore|ppk))$|(^|/)(\.aws|\.ssh|\.netlify|secrets|\.release-ave)/' >/dev/null; then
+    deny "sensitive filename staged"
+fi
+scanner="$(git rev-parse --git-dir)/ave-tools/gitleaks.exe"
+if ! [ -x "$scanner" ]; then scanner=$(command -v gitleaks) || deny "install Gitleaks"; fi
+"$scanner" git . --pre-commit --staged --redact --no-banner || deny "secret detected or scanner failed"

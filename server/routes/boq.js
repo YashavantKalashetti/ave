@@ -74,7 +74,7 @@ router.get('/template', adminAuthentication, async (req, res) => {
         const template = await BoqTemplate.findOne({ key: 'default' })
         return res.status(200).json({ template: template || null })
     } catch (error) {
-        return res.status(500).json({ error: error.message })
+        return res.status(500).json({ error: 'Unable to process request.' })
     }
 })
 
@@ -99,7 +99,7 @@ router.delete('/template', adminAuthentication, async (req, res) => {
         await BoqTemplate.findOneAndDelete({ key: 'default' })
         return res.status(200).json({ msg: 'Default template cleared' })
     } catch (error) {
-        return res.status(500).json({ error: error.message })
+        return res.status(500).json({ error: 'Unable to process request.' })
     }
 })
 
@@ -108,7 +108,7 @@ router.get('/', adminAuthentication, async (req, res) => {
         const boqs = await Boq.find().sort({ updatedAt: -1 })
         return res.status(200).json({ boqs })
     } catch (error) {
-        return res.status(500).json({ error: error.message })
+        return res.status(500).json({ error: 'Unable to process request.' })
     }
 })
 
@@ -121,7 +121,7 @@ router.get('/:id', adminAuthentication, async (req, res) => {
         if (!boq) return res.status(404).json({ error: 'BOQ not found' })
         return res.status(200).json({ boq })
     } catch (error) {
-        return res.status(500).json({ error: error.message })
+        return res.status(500).json({ error: 'Unable to process request.' })
     }
 })
 
@@ -162,7 +162,7 @@ router.delete('/:id', adminAuthentication, async (req, res) => {
         if (!deleted) return res.status(404).json({ error: 'BOQ not found' })
         return res.status(200).json({ msg: 'BOQ deleted' })
     } catch (error) {
-        return res.status(500).json({ error: error.message })
+        return res.status(500).json({ error: 'Unable to process request.' })
     }
 })
 

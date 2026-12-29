@@ -90,7 +90,7 @@ router.get('/quotation/:id', adminAuthentication, async (req,res)=>{
         return res.status(200).json({quotations})
 
     } catch (error) {
-        return res.status(500).json({error : error.message})
+        return res.status(500).json({ error: 'Unable to process request.' })
     }
 })
 
@@ -111,7 +111,7 @@ router.patch('/quotation-status/:id', adminAuthentication, async (req, res) => {
         if (!quotation) return res.status(404).json({ error: 'Quotation not found' })
         return res.status(200).json({ msg: 'Status updated', status: quotation.status })
     } catch (error) {
-        return res.status(500).json({ error: error.message })
+        return res.status(500).json({ error: 'Unable to process request.' })
     }
 })
 
@@ -128,12 +128,13 @@ router.delete('/quotation/:id', adminAuthentication, async (req, res) => {
         if (!deleted) return res.status(404).json({ error: 'Quotation not found' })
         return res.status(200).json({ msg: 'Quotation deleted successfully' })
     } catch (error) {
-        return res.status(500).json({ error: error.message })
+        return res.status(500).json({ error: 'Unable to process request.' })
     }
 })
 
 // Reply attachments are private and only held in memory for this request.
 const multer = require('multer')
+const safeAttachment = require('../services/safeAttachment')
 const maxReplyBytes = 15 * 1024 * 1024
 const receiveReply = multer({
     storage: multer.memoryStorage(),
@@ -147,6 +148,9 @@ function parseReply(req, res, next) {
         }
         if (error?.code === 'LIMIT_FILE_SIZE' || req.files?.reduce((sum, file) => sum + file.size, 0) > maxReplyBytes) {
             return res.status(413).json({ error: 'Attachments must total 15 MB or less.' })
+        }
+        if (!error && req.files?.some(file => !safeAttachment(file))) {
+            return res.status(400).json({error:'Use a valid PDF, image, Word, Excel, PowerPoint, text or CSV attachment.'})
         }
         if (!error) return next()
         return res.status(400).json({ error: 'Unable to read reply or attachment.' })
@@ -213,7 +217,7 @@ router.get('/featured', async (req, res) => {
         const projects = await Project.find({ featured: true }).sort({ featuredOrder: 1 })
         return res.status(200).json({ projects })
     } catch (error) {
-        return res.status(500).json({ error: error.message })
+        return res.status(500).json({ error: 'Unable to process request.' })
     }
 })
 
@@ -234,7 +238,7 @@ router.get('/:id',async(req,res)=>{
 
         return res.status(200).json({ project: project , msg:"you got"})
     } catch (error) {
-        console.log(error.message)
+
 
         return res.status(404).json({error : "No such Project exists"})
     }
@@ -331,7 +335,7 @@ router.post('/newProject', adminAuthentication, upload.fields([
         })
 
     } catch (error) {
-        console.log('newProject error:', error.message)
+
         if (error.name === 'ValidationError') {
             const message = Object.values(error.errors).map((err) => err.message).join(', ')
             return res.status(400).json({ error: message })
@@ -356,7 +360,7 @@ router.patch('/update-facebook/:id', adminAuthentication, async (req, res) => {
         if (!project) return res.status(404).json({ error: 'Project not found' })
         return res.status(200).json({ msg: 'Facebook URL updated', facebookURL: project.facebookURL })
     } catch (error) {
-        return res.status(500).json({ error: error.message })
+        return res.status(500).json({ error: 'Unable to process request.' })
     }
 })
 
@@ -374,7 +378,7 @@ router.patch('/update-instagram/:id', adminAuthentication, async (req, res) => {
         if (!project) return res.status(404).json({ error: 'Project not found' })
         return res.status(200).json({ msg: 'Instagram URL updated', instagramURL: project.instagramURL })
     } catch (error) {
-        return res.status(500).json({ error: error.message })
+        return res.status(500).json({ error: 'Unable to process request.' })
     }
 })
 
@@ -395,7 +399,7 @@ router.patch('/update-description/:id', adminAuthentication, async (req, res) =>
         if (!project) return res.status(404).json({ error: 'Project not found' })
         return res.status(200).json({ msg: 'Description updated successfully' })
     } catch (error) {
-        return res.status(500).json({ error: error.message })
+        return res.status(500).json({ error: 'Unable to process request.' })
     }
 })
 
@@ -429,7 +433,7 @@ router.patch('/update-main-picture/:id', adminAuthentication, upload.single('mai
 
         return res.status(200).json({ msg: 'Main picture updated', ...await cleanupImages([previousPicture]), mainPicture: project.mainPicture, photoServices:project.photoServices })
     } catch (error) {
-        return res.status(500).json({ error: error.message })
+        return res.status(500).json({ error: 'Unable to process request.' })
     }
 })
 
@@ -480,7 +484,7 @@ router.patch('/update-project/:id', adminAuthentication, async (req, res) => {
 
         return res.status(200).json({ msg: 'Project updated successfully', project })
     } catch (error) {
-        return res.status(500).json({ error: error.message })
+        return res.status(500).json({ error: 'Unable to process request.' })
     }
 })
 
@@ -501,7 +505,7 @@ router.patch('/update-status/:id', adminAuthentication, async (req, res) => {
         if (!project) return res.status(404).json({ error: 'Project not found' })
         return res.status(200).json({ msg: 'Status updated successfully', status: project.status })
     } catch (error) {
-        return res.status(500).json({ error: error.message })
+        return res.status(500).json({ error: 'Unable to process request.' })
     }
 })
 
@@ -522,7 +526,7 @@ router.patch('/update-video/:id', adminAuthentication, async (req, res) => {
         if (!project) return res.status(404).json({ error: 'Project not found' })
         return res.status(200).json({ msg: 'Video updated successfully', videoURL: project.videoURL, videoType: project.videoType })
     } catch (error) {
-        return res.status(500).json({ error: error.message })
+        return res.status(500).json({ error: 'Unable to process request.' })
     }
 })
 
@@ -578,7 +582,7 @@ router.patch('/reorder-images/:id', adminAuthentication, async (req, res) => {
 
         return res.status(200).json({ msg: 'Image order updated', images: project.images })
     } catch (error) {
-        return res.status(500).json({ error: error.message })
+        return res.status(500).json({ error: 'Unable to process request.' })
     }
 })
 
@@ -601,11 +605,11 @@ router.delete('/delete-image/:id', adminAuthentication, async (req, res) => {
             photoServices: { $filter: { input: { $ifNull: ['$photoServices', []] }, cond: { $ne: ['$$this.url', match] } } },
             stagePhotos: { $map: { input: { $ifNull: ['$stagePhotos', []] },
                 in: { $cond: [{ $eq: ['$$this', match] }, '', '$$this'] } } }
-        } }], { new: true })
+        } }], { new: true, updatePipeline: true })
         if (!updated) return res.status(404).json({ error: 'Project not found' })
         return res.status(200).json({ msg: 'Image deleted successfully', ...await cleanupImages([imageUrl]), images: updated.images })
     } catch (error) {
-        return res.status(500).json({ error: error.message })
+        return res.status(500).json({ error: 'Unable to process request.' })
     }
 })
 
@@ -648,7 +652,7 @@ router.post('/add-photos/:id', adminAuthentication, upload.array('file', 50), as
             images: project.images,
         })
     } catch (error) {
-        return res.status(500).json({ error: error.message })
+        return res.status(500).json({ error: 'Unable to process request.' })
     }
 })
 
@@ -668,7 +672,7 @@ router.patch('/feature/:id', adminAuthentication, async (req, res) => {
         if (!project) return res.status(404).json({ error: 'Project not found' })
         return res.status(200).json({ msg: 'Feature updated', project })
     } catch (error) {
-        return res.status(500).json({ error: error.message })
+        return res.status(500).json({ error: 'Unable to process request.' })
     }
 })
 
@@ -684,7 +688,7 @@ router.delete('/project/:id', adminAuthentication, async (req, res) => {
         if (!project) return res.status(404).json({ error: 'Project not found' })
         return res.status(200).json({ msg: 'Project deleted successfully', ...await cleanupImages([project.mainPicture, ...project.images, ...project.stagePhotos]) })
     } catch (error) {
-        return res.status(500).json({ error: error.message })
+        return res.status(500).json({ error: 'Unable to process request.' })
     }
 })
 

@@ -66,7 +66,7 @@ router.get('/masters', adminAuthentication, async (req, res) => {
         const items = await QuoteMasterItem.find().sort({ category: 1, name: 1 })
         return res.status(200).json({ items })
     } catch (error) {
-        return res.status(500).json({ error: error.message })
+        return res.status(500).json({ error: 'Unable to process request.' })
     }
 })
 
@@ -75,7 +75,7 @@ router.post('/masters/seed', adminAuthentication, async (req, res) => {
         const result = await seedMasters()
         return res.status(200).json({ msg: 'Master catalog ready', ...result })
     } catch (error) {
-        return res.status(500).json({ error: error.message })
+        return res.status(500).json({ error: 'Unable to process request.' })
     }
 })
 
@@ -112,7 +112,7 @@ router.delete('/masters/:id', adminAuthentication, async (req, res) => {
         await QuoteMasterItem.findByIdAndDelete(req.params.id)
         return res.status(200).json({ msg: 'Item deleted' })
     } catch (error) {
-        return res.status(500).json({ error: error.message })
+        return res.status(500).json({ error: 'Unable to process request.' })
     }
 })
 
@@ -121,7 +121,7 @@ router.get('/settings', adminAuthentication, async (req, res) => {
         const settings = await getSettings()
         return res.status(200).json({ settings })
     } catch (error) {
-        return res.status(500).json({ error: error.message })
+        return res.status(500).json({ error: 'Unable to process request.' })
     }
 })
 
@@ -160,7 +160,7 @@ router.get('/stats', adminAuthentication, async (req, res) => {
             },
         })
     } catch (error) {
-        return res.status(500).json({ error: error.message })
+        return res.status(500).json({ error: 'Unable to process request.' })
     }
 })
 
@@ -182,7 +182,7 @@ router.get('/', adminAuthentication, async (req, res) => {
         const quotes = await ConstructionQuote.find(filter).sort({ updatedAt: -1 })
         return res.status(200).json({ quotes })
     } catch (error) {
-        return res.status(500).json({ error: error.message })
+        return res.status(500).json({ error: 'Unable to process request.' })
     }
 })
 
@@ -256,7 +256,7 @@ router.get('/:id', adminAuthentication, async (req, res) => {
         }).sort({ version: 1 }).select('quoteNumber version status updatedAt grandTotal')
         return res.status(200).json({ quote, versions })
     } catch (error) {
-        return res.status(500).json({ error: error.message })
+        return res.status(500).json({ error: 'Unable to process request.' })
     }
 })
 
@@ -288,7 +288,7 @@ router.delete('/:id', adminAuthentication, async (req, res) => {
         await ConstructionQuote.findByIdAndDelete(req.params.id)
         return res.status(200).json({ msg: 'Quotation deleted' })
     } catch (error) {
-        return res.status(500).json({ error: error.message })
+        return res.status(500).json({ error: 'Unable to process request.' })
     }
 })
 
@@ -362,7 +362,7 @@ router.post('/:id/archive', adminAuthentication, async (req, res) => {
         if (!quote) return res.status(404).json({ error: 'Quotation not found' })
         return res.status(200).json({ msg: 'Quotation archived', quote })
     } catch (error) {
-        return res.status(500).json({ error: error.message })
+        return res.status(500).json({ error: 'Unable to process request.' })
     }
 })
 

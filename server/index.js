@@ -24,7 +24,12 @@ if (!process.env.COOKIE_SIGNATURE) throw new Error('COOKIE_SIGNATURE is required
 app.set('view engine','ejs');
 app.set('views', path.resolve('./views'))
 
-app.use(cors({
+app.disable('x-powered-by')
+app.use('/api', (req,res,next)=>{
+    res.set({'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY'})
+    next()
+})
+if (!process.env.NETLIFY && process.env.NODE_ENV !== 'production') app.use(cors({
     origin: ['http://localhost:3000', 'http://127.0.0.1:3000'],
     credentials: true
 }))
@@ -33,14 +38,20 @@ app.use(express.static(path.resolve('./public')))
 app.use(express.urlencoded({ extended: false }))
 app.use(cookieParser())
 app.use(express.json({ limit: '8mb' }))
-
-app.get('/upload', (req, res) => {
-    res.render('fileUploads')
-})
-
-app.post('/', (req, res) => {
-    console.log({...req.body})
-    res.render('fileUploads')
+// Client requests supply data fields only. MongoDB operators belong in server queries.
+app.use('/api', (req,res,next)=>{
+    const pending = [req.body]
+    while (pending.length) {
+        const item = pending.pop()
+        if (!item || typeof item !== 'object') continue
+        for (const key of Object.keys(item)) {
+            if (key.startsWith('$') || key === '__proto__' || key === 'prototype' || key === 'constructor') {
+                return res.status(400).json({error:'Invalid request fields.'})
+            }
+            pending.push(item[key])
+        }
+    }
+    next()
 })
 
 app.use('/api/auth/', homeRoute)
@@ -58,6 +69,12 @@ app.use((req, res) => {
     res.status(404).json({ error: 'Route not found' })
 })
 
+app.use((err,req,res,next)=>{
+    if (res.headersSent) return next(err)
+    const status = err.status === 413 ? 413 : err.status === 400 || err.name === 'MulterError' ? 400 : 500
+    res.status(status).json({error:status === 500 ? 'Unable to process request.' : 'Invalid request or upload.'})
+})
+
 function started() {
     console.log('Connecting to MongoDB...')
     mongoose
@@ -68,7 +85,7 @@ function started() {
                 console.log(`Server started at port ${PORT}`)
             })
         })
-        .catch((e) => console.log(`MongoDB connection error: ${e.message}`))
+        .catch((e) => console.error("MongoDB connection failed", e.name))
 }
 
 if (require.main === module) started()

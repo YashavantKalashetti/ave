@@ -1,6 +1,6 @@
 require('dotenv').config()
 const cloudinary = require('cloudinary').v2;
-const fs = require('fs')
+
 
 cloudinary.config({
     cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -13,16 +13,11 @@ const uploadOnCloudinary = async (filename)=>{
         if(!filename) return null
 
         const response = await cloudinary.uploader.upload(filename, {
-            resource_type: "auto"
+            resource_type: "image"
         })
-
-        fs.unlinkSync(filename)
         return response
     } catch (error) {
-        if (filename && fs.existsSync(filename)) {
-            fs.unlinkSync(filename)
-        }
-        console.log("Error", error.message)
+        console.error("Media upload failed")
         return null
     }
 }

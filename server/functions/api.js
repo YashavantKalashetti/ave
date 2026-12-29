@@ -5,6 +5,10 @@ const handle = serverless(require('../index'))
 let connection
 exports.handler = async (event, context) => {
     context.callbackWaitsForEmptyEventLoop = false
+    const protocol = event.rawUrl ? new URL(event.rawUrl).protocol : event.headers?.['x-forwarded-proto']
+    if (process.env.NETLIFY && !process.env.NETLIFY_DEV && !['https','https:'].includes(protocol)) {
+        return { statusCode:403, headers:{'Cache-Control':'no-store'}, body:'HTTPS required' }
+    }
     const path = event.path.replace(/^\/\.netlify\/functions\/api(?=\/|$)/, '/api')
     if (!path.startsWith('/api/')) return { statusCode: 404, body: 'Not found' }
     try {

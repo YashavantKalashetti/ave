@@ -15,12 +15,12 @@ router.get('/', async (req, res) => {
         const partners = await Partner.find().sort({ createdAt: -1 })
         return res.status(200).json({ partners })
     } catch (error) {
-        return res.status(500).json({ error: error.message })
+        return res.status(500).json({ error: 'Unable to process request.' })
     }
 })
 
 // POST add partner logo (admin)
-router.post('/', upload.single('logo'), adminAuthentication, async (req, res) => {
+router.post('/', adminAuthentication, upload.single('logo'), async (req, res) => {
     if (!req.file) return res.status(400).json({ error: 'Logo image is required' })
 
     try {
@@ -30,7 +30,7 @@ router.post('/', upload.single('logo'), adminAuthentication, async (req, res) =>
         const partner = await Partner.create({ logo: uploaded.url })
         return res.status(201).json({ msg: 'Partner added successfully', partner })
     } catch (error) {
-        return res.status(500).json({ error: error.message })
+        return res.status(500).json({ error: 'Unable to process request.' })
     }
 })
 
@@ -47,7 +47,7 @@ router.delete('/:id', adminAuthentication, async (req, res) => {
         if (!deleted) return res.status(404).json({ error: 'Partner not found' })
         return res.status(200).json({ msg: 'Partner deleted successfully', ...await cleanupImages([deleted.logo]) })
     } catch (error) {
-        return res.status(500).json({ error: error.message })
+        return res.status(500).json({ error: 'Unable to process request.' })
     }
 })
 
