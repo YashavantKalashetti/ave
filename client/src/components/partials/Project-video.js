@@ -18,6 +18,7 @@ const ProjectVideo = () => {
             : 'v1798467202/ave-website/ave-tour-v1.mp4'
     ));
     const videoRef = useRef(null);
+    const wantsPlayback = useRef(true);
     const wrapRef = useRef(null);
     const hideControlsTimer = useRef(null);
     const isHoveringRef = useRef(false);
@@ -35,15 +36,42 @@ const ProjectVideo = () => {
         const video = videoRef.current;
         if (!video) return;
 
-        video.muted = false;
-        video.volume = 1;
-        video.play()
-            .then(() => setMuted(false))
-            .catch(() => {
+        let visible = false;
+        let firstPlay = true;
+        let attempt = 0;
+        const syncPlayback = () => {
+            const id = ++attempt;
+            if (!visible || document.hidden || !wantsPlayback.current) {
+                video.pause();
+                return;
+            }
+            if (firstPlay) {
+                firstPlay = false;
+                video.muted = false;
+                setMuted(false);
+            }
+            video.play().catch(error => {
+                // A pause during loading must never restart the video offscreen.
+                if (id !== attempt || !wantsPlayback.current || document.hidden ||
+                    error.name !== 'NotAllowedError' || video.muted) return;
                 video.muted = true;
                 setMuted(true);
                 video.play().catch(() => {});
             });
+        };
+        const observer = new IntersectionObserver(entries => {
+            const entry = entries[entries.length - 1];
+            visible = entry.isIntersecting && entry.intersectionRatio > 0;
+            syncPlayback();
+        }, { threshold: [0, 0.001] });
+        observer.observe(video);
+        document.addEventListener('visibilitychange', syncPlayback);
+        return () => {
+            ++attempt;
+            observer.disconnect();
+            document.removeEventListener('visibilitychange', syncPlayback);
+            video.pause();
+        };
     }, []);
 
     useEffect(() => {
@@ -101,6 +129,7 @@ const ProjectVideo = () => {
     const togglePlayPause = () => {
         const video = videoRef.current;
         if (!video) return;
+        wantsPlayback.current = video.paused;
         if (video.paused) video.play().catch(() => {});
         else video.pause();
     };
@@ -111,6 +140,7 @@ const ProjectVideo = () => {
         const nextMuted = !video.muted;
         video.muted = nextMuted;
         if (!nextMuted) {
+            wantsPlayback.current = true;
             video.volume = 1;
             video.play().catch(() => {});
         }
@@ -202,7 +232,7 @@ const ProjectVideo = () => {
                         ref={videoRef}
                         className="video-container"
                         src={promoVideo}
-                        autoPlay
+                        preload="metadata"
                         loop
                         muted={muted}
                         playsInline

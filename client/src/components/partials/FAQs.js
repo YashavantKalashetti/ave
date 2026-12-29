@@ -54,25 +54,25 @@ const FaqsSection = () => {
           <div
             className="space-y-3 mb-2 overflow-hidden faq--element" style={{ borderBottom: '1px solid #d2d2d7' }}
             key={index}
-            onClick={() => handleOpenAnswer(index)}
           > 
-            <h4 className="cursor-pointer flex items-center justify-between text-lg text-gray-700 font-medium" >
-              <span style={{color:"#c8a96e",margin:"10px"}}>{item.q}</span>
-              {selectedFaq === index ? (
-                <span style={{fontSize:"30px",margin:"10px", color: '#1d1d1f'}}>-</span>
-              ) : (
-                <span style={{fontSize:"30px",margin:"10px", color: '#1d1d1f'}}>+</span>
-              )}
+            <h4 className="m-0">
+              <button type="button" className="faq-question" aria-expanded={selectedFaq === index}
+                aria-controls={`faq-answer-${index}`} onClick={() => handleOpenAnswer(index)}>
+                <span>{item.q}</span>
+                <span aria-hidden="true">+</span>
+              </button>
             </h4>
             <div
-              className="transition-[max-height,opacity] overflow-hidden duration-500 ease-in-out"
+              id={`faq-answer-${index}`}
+              aria-hidden={selectedFaq !== index}
+              className="faq-answer"
               style={{
-                maxHeight: selectedFaq === index ? "320px" : "0px",
+                gridTemplateRows: selectedFaq === index ? "1fr" : "0fr",
                 opacity: selectedFaq === index ? 1 : 0,
               }}
             >
-              <div>
-                <p style={{ color: '#6e6e73' }} className="p-1">{item.a}</p>
+              <div style={{overflow: 'hidden'}}>
+                <p style={{ color: '#6e6e73', margin: '0 0 14px' }}>{item.a}</p>
               </div>
             </div>
           </div>

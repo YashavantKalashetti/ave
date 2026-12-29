@@ -430,6 +430,33 @@ align-items: center;
   border-radius: 10px;
 }
 
+.faq-question, .faq-answer {
+  display: grid;
+  text-align: left;
+  padding-inline: 14px;
+  overflow-wrap: anywhere;
+}
+.faq-question {
+  grid-template-columns: minmax(0, 1fr) 24px;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  padding-block: 12px;
+  background: transparent;
+  border: 0;
+  color: #c8a96e;
+  font: inherit;
+}
+.faq-question > span:last-child {
+  color: #1d1d1f;
+  font-size: 30px;
+  line-height: 1;
+  text-align: center;
+}
+.faq-answer {
+  transition: grid-template-rows .5s ease-in-out, opacity .5s ease-in-out;
+}
+
 .testimonials--img{
   max-height: 280px;
   width: auto;
