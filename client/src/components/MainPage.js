@@ -21,7 +21,7 @@ const MainPage = () => {
                 <section className="ave-intro" aria-label="Construction and interiors">
                     <div>
                         <p>AVE Construction and Interiors</p>
-                        <h1>Building homes in <em>Vijayapura.</em></h1>
+                        <h1>Designing and building <em>exceptional spaces.</em></h1>
                         <div className="ave-scope">Planning and design <b>·</b> Construction <b>·</b> Interiors <b>·</b> Renovation</div>
                     </div>
                     <div className="ave-actions">
