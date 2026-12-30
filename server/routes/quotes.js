@@ -172,11 +172,12 @@ router.get('/', adminAuthentication, async (req, res) => {
         if (req.query.status) filter.status = req.query.status
         if (req.query.package) filter.package = req.query.package
         if (req.query.q) {
+            const queryText = req.query.q.replace(/[.*+?^$\{\}()|[\]\\]/g, '\\$&')
             filter.$or = [
-                { clientName: new RegExp(req.query.q, 'i') },
-                { projectName: new RegExp(req.query.q, 'i') },
-                { quoteNumber: new RegExp(req.query.q, 'i') },
-                { siteLocation: new RegExp(req.query.q, 'i') },
+                { clientName: new RegExp(queryText, 'i') },
+                { projectName: new RegExp(queryText, 'i') },
+                { quoteNumber: new RegExp(queryText, 'i') },
+                { siteLocation: new RegExp(queryText, 'i') },
             ]
         }
         const quotes = await ConstructionQuote.find(filter).sort({ updatedAt: -1 })

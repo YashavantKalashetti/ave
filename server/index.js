@@ -33,7 +33,18 @@ if (!process.env.NETLIFY && process.env.NODE_ENV !== 'production') app.use(cors(
     origin: ['http://localhost:3000', 'http://127.0.0.1:3000'],
     credentials: true
 }))
-app.use('/api', require('./middlewares/rateLimit'))
+const {browserWrites, fields} = require('./middlewares/publicForms')
+app.set('query parser','simple')
+app.use('/api', browserWrites, require('./middlewares/rateLimit'))
+app.use('/api',(req,res,next)=>{
+    if (Object.entries(req.query).some(([key,value])=> !/^[a-zA-Z0-9_-]+$/.test(key) ||
+        typeof value !== 'string' || value.length > 512)) return res.status(400).json({error:'Invalid query.'})
+    next()
+})
+app.post('/api/careers', fields({name:100,email:254,resumeUrl:2048}))
+app.post('/api/data/quotation', fields({name:100,email:254,mobileNo:24,location:200,dimensions:120,requirements:4000}))
+app.post('/api/auth/admin-signin', fields({email:254,password:1024}))
+app.post('/api/auth/admin-signup', fields({fullName:100,email:254,password:1024,role:100,roleDescription:1000,adminKey:1024,instagramURL:2048}))
 app.use(express.static(path.resolve('./public')))
 app.use(express.urlencoded({ extended: false }))
 app.use(cookieParser())
@@ -54,6 +65,7 @@ app.use('/api', (req,res,next)=>{
     next()
 })
 
+app.use('/api/about', require('./routes/about'))
 app.use('/api/careers', require('./routes/careers'))
 app.use('/api/auth/', homeRoute)
 app.use('/api/data/', dataRoute)
@@ -72,7 +84,7 @@ app.use((req, res) => {
 
 app.use((err,req,res,next)=>{
     if (res.headersSent) return next(err)
-    const status = err.status === 413 ? 413 : err.status === 400 || err.name === 'MulterError' ? 400 : 500
+    const status = err.status === 415 ? 415 : err.status === 413 ? 413 : err.status === 400 || err.name === 'MulterError' ? 400 : 500
     res.status(status).json({error:status === 500 ? 'Unable to process request.' : 'Invalid request or upload.'})
 })
 

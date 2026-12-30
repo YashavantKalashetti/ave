@@ -1,0 +1,13 @@
+.ave-picker {min-width:0;margin:22px 0 12px;padding:16px;border:1px solid #d6c8af;border-radius:12px;background:white;color:#25231f;text-align:left}
+.ave-picker legend {float:none;width:auto;font-size:1.2rem;font-weight:650}
+.ave-picker input[type=checkbox] {accent-color:#74511e;width:auto;height:auto}
+.ave-labels,.ave-sides {display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.ave-labels label {flex:1 1 150px;min-width:0}
+.ave-labels input {display:block;width:100%;padding:8px;border:1px solid #bbb;border-radius:6px}
+.ave-thumbs {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(108px,100%),1fr));gap:8px;max-height:330px;overflow:auto;margin-bottom:14px}
+.ave-thumbs button,.ave-sides button {background:white;color:#312a21;border:2px solid #ded8cd;border-radius:8px;padding:6px;font-size:14px}
+.ave-picker button[aria-pressed=true] {background:#332819;color:white;border-color:#bd903c}
+.ave-thumbs img {display:block;width:100%;height:94px;object-fit:contain;margin-bottom:4px}
+.ave-picker .pf-compare {height:clamp(240px,45vh,460px)}
+.pf-compare span {max-width:42%;overflow-wrap:anywhere}
+.ave-picker h3,.pf-story h3 {overflow-wrap:anywhere}

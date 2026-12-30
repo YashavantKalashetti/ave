@@ -135,6 +135,10 @@ export function ProjectGallery({project,id}) {
             </div>
             {open!==null && <Viewer items={items} initial={open} name={project.projectName} onClose={()=>setOpen(null)}/>}
         </>}
+        {project.description && <section className="pf-description">
+            <h2>Project description</h2>
+            <div dangerouslySetInnerHTML={{__html:project.description}}/>
+        </section>}
         {related.length>0 && <section className="studio-related"><h2>Explore more projects</h2><Cards projects={related}/></section>}
         <Link className="studio-enquire" to="/#enquiry">Discuss your project ↗</Link>
     </div>;

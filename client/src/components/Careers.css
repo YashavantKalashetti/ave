@@ -3,7 +3,7 @@
 .ave-career h1 {font-size:clamp(2rem,5vw,3.4rem); letter-spacing:-.04em; margin-bottom:24px}
 .ave-career form {display:grid; gap:22px}
 .ave-career label {display:grid; gap:8px; font-weight:600; min-width:0}
-.ave-career input {width:100%; min-width:0; font-size:16px; font-weight:400; background:white; border:1px solid #bcb7ae; border-radius:6px; padding:12px}
+.ave-career input {box-sizing:border-box; height:auto; min-height:48px; line-height:1.5; width:100%; min-width:0; font-size:16px; font-weight:400; background:white; border:1px solid #bcb7ae; border-radius:6px; padding:12px}
 .ave-career input:focus-visible {outline:2px solid #986d30}
 .ave-career button {background:#262420; color:white; font-weight:600; border:0; border-radius:6px; padding:14px 20px}
 .ave-career button:disabled {opacity:.55}
@@ -12,3 +12,9 @@
 .career-list article,.career-pages {display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; padding:22px 0; border-top:1px solid #ccc7b7; overflow-wrap:anywhere}
 .career-list article div {flex:1 1 280px; min-width:0}
 .career-list a {color:#704c16; font-weight:600}
+.career-list form.career-search,.career-tools,.career-tools label {display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+.career-search,.career-tools {margin-bottom:18px}
+.career-search input {flex:1 1 230px}
+.career-tools {justify-content:space-between}
+.career-list input[type=checkbox] {width:20px; height:20px; min-height:0; padding:0; accent-color:#714e20}
+.career-list button.career-delete {background:#fff; color:#982e24; border:1px solid #c79088; padding:9px 14px}

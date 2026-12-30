@@ -76,7 +76,7 @@ const Vision = () => {
             <div className="vision--container">
                 <div>
                     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", margin: "20px 0px 0px" }}>
-                        <h2 style={{ padding: "10px", borderBottom: "2px solid #c8a96e", textAlign: "center", color: '#1d1d1f' }}><span aria-hidden="true" style={{color:"#c8a96e"}}>★</span> OUR COMMITMENT TO EXCELLENCE</h2>
+                        <h2 style={{ padding: "10px", borderBottom: "2px solid #c8a96e", textAlign: "center", color: '#1d1d1f' }}>OUR COMMITMENT TO EXCELLENCE</h2>
                         <p style={{ color: "#6e6e73", fontSize: "clamp(0.9rem, 1.5vw, 1.05rem)", textAlign: "center", maxWidth: 9999, margin: "12px 0 0", lineHeight: 1.65, whiteSpace: "nowrap" }}>
                             Delivering premium construction and luxury interiors with transparency, quality and commitment.
                         </p>

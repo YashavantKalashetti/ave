@@ -214,7 +214,7 @@ const HomeContact = () => {
                 <input
                   style={styles.input}
                   type="text"
-                  name="name"
+                  name="name" maxLength={100}
                   value={formData.name}
                   onChange={handleChange}
                   placeholder="Your full name"
@@ -228,7 +228,7 @@ const HomeContact = () => {
                   <input
                     style={styles.input}
                     type="tel"
-                    name="phone"
+                    name="phone" maxLength={24}
                     value={formData.phone}
                     onChange={handleChange}
                     placeholder="+91 XXXXX XXXXX"
@@ -240,7 +240,7 @@ const HomeContact = () => {
                   <input
                     style={styles.input}
                     type="email"
-                    name="email"
+                    name="email" maxLength={254}
                     value={formData.email}
                     onChange={handleChange}
                     placeholder="your@email.com"
@@ -255,7 +255,7 @@ const HomeContact = () => {
                   <input
                     style={styles.input}
                     type="text"
-                    name="location"
+                    name="location" maxLength={200}
                     value={formData.location}
                     onChange={handleChange}
                     placeholder="City / Area / Locality"
@@ -267,7 +267,7 @@ const HomeContact = () => {
                   <input
                     style={styles.input}
                     type="text"
-                    name="dimensions"
+                    name="dimensions" maxLength={120}
                     value={formData.dimensions}
                     onChange={handleChange}
                     placeholder="e.g. 30x40 ft, 1200 sq ft"
@@ -280,7 +280,7 @@ const HomeContact = () => {
                 <label style={styles.label}>Your Requirements *</label>
                 <textarea
                   style={{ ...styles.input, height: '110px', resize: 'vertical' }}
-                  name="message"
+                  name="message" required maxLength={4000}
                   value={formData.message}
                   onChange={handleChange}
                   placeholder="Tell us about your project — type of construction, plot size, location, budget..."

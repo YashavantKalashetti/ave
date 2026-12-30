@@ -1,3 +1,4 @@
+import { ComparisonEditor, complete } from './ComparisonEditor';
 import { adminAuthHeaders } from '../../utils/adminAuth';
 import React, { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -30,6 +31,8 @@ function AddNewProject() {
   const [mainPicture, setMainPicture] = useState(null);
   const [mainPreview, setMainPreview] = useState(null);
   const [galleryImages, setGalleryImages] = useState([]);
+  const [comparison,setComparison] = useState(null);
+  const photos = [mainPicture,...galleryImages].filter(Boolean);
   const [isDragOver, setIsDragOver] = useState(false);
 
   const [error, setError] = useState('');
@@ -103,6 +106,10 @@ function AddNewProject() {
       Object.entries(formData).forEach(([key, value]) => {
         formDataToSend.append(key, value);
       });
+      if (comparison) {
+        if (!complete(comparison,photos)) return toast.warn('Complete the comparison or uncheck it.');
+        formDataToSend.append('comparison',JSON.stringify({...comparison,left:photos.indexOf(comparison.left),right:photos.indexOf(comparison.right)}));
+      }
       formDataToSend.append('description', description);
       formDataToSend.append('mainPicture', mainPicture);
       formDataToSend.append('mainService', labels.read(mainPicture));
@@ -134,6 +141,7 @@ function AddNewProject() {
           facebookURL: '',
           status: 'in_progress',
         });
+        setComparison(null);
         setMainPicture(null);
         setMainPreview(null);
         setGalleryImages([]);
@@ -303,6 +311,7 @@ function AddNewProject() {
         </div>
 
         <div className="m-2">
+          <ComparisonEditor photos={photos} value={comparison} onChange={setComparison} disabled={loading}/>
           <label>Video Type:</label>
           <div style={{ display: 'flex', gap: 24, marginTop: 8 }}>
             {['youtube', 'instagram'].map((type) => (

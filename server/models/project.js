@@ -29,6 +29,15 @@ const projectSchema = mongoose.Schema({
     images: {
         type: [String],
     },
+    comparison: {
+        type: new mongoose.Schema({
+            title: {type:String, required:true, maxlength:80},
+            leftLabel: {type:String, required:true, maxlength:24},
+            rightLabel: {type:String, required:true, maxlength:24},
+            left: {type:String, required:true},
+            right: {type:String, required:true}
+        }, {_id:false}), default:undefined
+    },
     stagePhotos: { type: [String], default: [] },
     photoServices: [{
         _id: false,

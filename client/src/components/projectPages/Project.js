@@ -1,10 +1,11 @@
+import YouTubePlayer from '../YouTubePlayer';
 import { useContext, useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import Loading from "../partials/Loader";
 import DOMPurify from 'dompurify';
 // import QuiltedImageList from "./PhotoGrid";
 import { AuthContext } from "../../contexts/AuthContext";
-import { CaseStudy } from '../PortfolioPreview';
+import { CaseStudy, ProjectHeader } from '../PortfolioPreview';
 import { ProjectGallery } from './ProjectExplorer';
 
 function youtubeEmbed(value) {
@@ -15,7 +16,7 @@ function youtubeEmbed(value) {
         const [,kind,video] = url.pathname.split('/');
         const id = host === 'youtu.be' ? kind : kind === 'watch' ? url.searchParams.get('v') : video;
         if (!id || !/^[\w-]{11}$/.test(id)) return undefined;
-        if (kind === 'embed' && url.protocol === 'https:') return url.href;
+        if (kind === 'embed' && url.protocol === 'https:') return url.origin + '/embed/' + id;
         return 'https://www.youtube.com/embed/' + id;
     } catch { return undefined; }
 }
@@ -53,7 +54,7 @@ function InstagramVideo({ url }) {
                     allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen
                     title="Instagram project video" />
             </div>
-            <a href={post} target="_blank" rel="noopener noreferrer">Watch on Instagram</a>
+
         </div>
     );
 }
@@ -104,6 +105,7 @@ const Project = () => {
                         description: DOMPurify.sanitize(project.description),
                         mainPicture: project?.mainPicture,
                         images: Array.isArray(project?.images) ? project.images.filter(Boolean) : [],
+                        comparison: project.comparison,
                         stagePhotos: project.stagePhotos || [],
                         photoServices: project.photoServices || [],
                         videoURL: project?.videoURL,
@@ -129,6 +131,9 @@ const Project = () => {
         return () => controller.abort();
       },[id]);
 
+
+    const showInstagram = project.instagramURL && !(project.videoType === 'instagram' && project.videoURL)
+    const videoSrc = project.videoType === 'instagram' ? null : youtubeEmbed(project.videoURL)
 
       if(loading){
         return(
@@ -161,7 +166,7 @@ const Project = () => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                padding: '16px 24px 4px',
+                padding: '96px 24px 4px',
                 flexWrap: 'wrap',
                 gap: 12,
             }}>
@@ -187,28 +192,26 @@ const Project = () => {
             </div>
 
 
+            <ProjectHeader project={project} id={id}/>
             {project.videoURL && (
                 <div className="dflex-jac" style={{ margin: '30px 0px' }}>
                     {project.videoType === 'instagram' ? (
                         <InstagramVideo key={project.videoURL} url={project.videoURL} />
                     ) : (
-                        <iframe
-                            width="78%"
-                            style={{ aspectRatio: '16/9', maxWidth: '1200px' }}
-                            src={youtubeEmbed(project.videoURL)}
-                            title="YouTube video player"
-                            frameBorder="0"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                            allowFullScreen
-                        />
+                        videoSrc && (
+                            <div style={{width:'78%',maxWidth:1200}}>
+                                <YouTubePlayer key={project.videoURL} src={videoSrc}
+                                    title="YouTube project video" />
+                            </div>
+                        )
                     )}
                 </div>
             )}
 
 
-            {(project.instagramURL || project.facebookURL) && (
+            {(showInstagram || project.facebookURL) && (
                 <div className="dflex-jac" style={{ margin: '10px 0 20px', gap: 16, flexWrap: 'wrap' }}>
-                    {project.instagramURL && (
+                    {showInstagram && (
                         <a href={project.instagramURL} target="_blank" rel="noreferrer" style={{
                             display: 'inline-flex', alignItems: 'center', gap: 10,
                             background: 'linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888)',

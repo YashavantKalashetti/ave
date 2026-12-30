@@ -40,3 +40,5 @@ function limiter(maxRequests, prefix) {
 module.exports = limiter(25, '')
 module.exports.login = limiter(5, 'login:')
 module.exports.careers = limiter(3, 'careers:')
+
+module.exports.enquiries = limiter(5, 'enquiries:')
