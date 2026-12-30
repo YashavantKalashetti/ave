@@ -3,7 +3,7 @@ import instagram from "../../images/social-media/instagram.jpg"
 import facebook from "../../images/social-media/facebook.png"
 import email from "../../images/social-media/email.jpg"
 
-import {useContext,useEffect,useState} from 'react'
+import {useContext,useEffect,useState,useRef} from 'react'
 import {AuthContext} from '../../contexts/AuthContext'
 import AboutEditor from './AboutEditor'
 
@@ -41,22 +41,34 @@ His leadership is driven by client satisfaction, professional excellence and bui
       }
     ];
   
-function MemberCard({admin,children,fold}) {
+function MemberCard({admin,children,tilt}) {
     const [open,setOpen]=useState(false)
     const [hover,setHover]=useState(false)
     const available=Boolean(admin.instagramURL || admin.email || admin.linkedinURL)
     const flipped=available && (open || hover)
+    const card=useRef(null)
+    useEffect(()=>{
+        if (!tilt || !available || !window.IntersectionObserver) return
+        const node=card.current
+        const observer=new IntersectionObserver(([entry])=>{
+            if (entry.intersectionRatio<0.55) return
+            observer.disconnect()
+            node.classList.add('team-tilt-once')
+        },{threshold:0.55})
+        observer.observe(node)
+        return ()=>observer.disconnect()
+    },[tilt,available])
     const label=(flipped?'Show photo of ':'Show contact details for ')+admin.fullName
     const toggle=()=>{
         setHover(false)
         setOpen(!flipped)
     }
-    return <div className="card--container team-flip"
+    return <div ref={card} className="card--container team-flip"
         onPointerLeave={()=>setHover(false)}
         onKeyDown={event=>{if(event.key==='Escape'){setOpen(false);setHover(false)}}}>
-        {available && <button type="button" className={fold ? "team-flip-button team-fold" : "team-flip-button team-tab"} title={label}
+        {available && <button type="button" className={tilt ? "team-flip-button team-tilt-control" : "team-flip-button team-tab"} title={label}
             aria-label={label} aria-expanded={flipped} onClick={toggle}>
-            {!fold && <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            {!tilt && <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                 strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M9 5l7 7-7 7"/>
             </svg>}
@@ -86,7 +98,7 @@ function MemberCard({admin,children,fold}) {
               <div className="col-md-4 mt-3">
                 <div className="container mt-2 mb-2" style={{ display: 'flex', flexDirection: 'column', padding: '5px' }}>
                   <div className="container m-2">
-                    <MemberCard admin={admin} fold={index%2===0}>
+                    <MemberCard admin={admin} tilt={index%2===1}>
                           <div id="zoom" style={{ backdropFilter: 'blur(100px)', padding: '2vw', borderRadius: '15px' }}>
                             {admin.instagramURL.length !== 0 && (
                               <a href={admin.instagramURL} target="_blank" rel="noopener noreferrer">
