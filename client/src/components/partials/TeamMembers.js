@@ -1,3 +1,4 @@
+import sachinPhoto from "../../images/sachin-bilagi.jpg"
 import instagram from "../../images/social-media/instagram.jpg"
 import facebook from "../../images/social-media/facebook.png"
 import email from "../../images/social-media/email.jpg"
@@ -20,9 +21,8 @@ His leadership is driven by client satisfaction, professional excellence and bui
         email:"maheshhadalgi@gmail.com"
       },
       {
-        profileImageURL:
-          "https://i.pngimg.me/thumb/f/720/c3f2c592f9.jpg",
-        instagramURL: "https://instagram.com",
+        profileImageURL: sachinPhoto,
+        instagramURL: "https://www.instagram.com/im.sachin46",
         fullName: "Sachin S Bilagi",
         role: "Co-Founder & Managing Partner",
         roleDescription: `As Co-Founder and Managing Partner of AVE Construction and Interiors, Mahesh Hadalgi leads business development, client relationships, project planning and overall execution.
@@ -32,7 +32,7 @@ With a vision to deliver exceptional spaces through thoughtful planning, innovat
 He believes every successful project begins with proper planning, transparent communication and a commitment to quality. From initial consultation and design development to construction and final execution, he strives to ensure every project reflects functionality, aesthetics and long-term value.
 
 His leadership is driven by client satisfaction, professional excellence and building lasting relationships through trust and quality.`,
-        email:"yashwant@gmail.com"
+        email:"sachinsb7754@gmail.com"
       }
     ];
   
