@@ -20,6 +20,8 @@ test('header resets routes and repeated home clicks, contact tracks layout until
             <MemoryRouter><NavBar/><PageScroll/><div><section id="enquiry"/></div></MemoryRouter>
         </AuthContext.Provider>)
         const header = container.querySelector('nav')
+        expect(header.querySelector('img').closest('a').getAttribute('href')).toBe('/advertisement')
+        expect(screen.getByText('Home').getAttribute('href')).toBe('/')
         Object.defineProperty(header, 'offsetHeight', {value:80})
         let top = 3500
         Object.defineProperty(container.querySelector('#enquiry'), 'offsetTop', {get:()=>top})

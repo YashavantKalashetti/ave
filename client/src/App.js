@@ -9,6 +9,7 @@ import NotFound from "./ErrorsAndLoaders/NotFound";
 
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import Advertisement from "./components/Advertisement";
 import MainPage from "./components/MainPage";
 import Careers, { CareerApplications } from "./components/Careers";
 import AdminSignUp from "./components/authPages/AdminSignUp";
@@ -53,6 +54,7 @@ function App() {
               <Route index element={<AllProjects/>}/>
               <Route path=":id" element={<Project/>} />
             </Route>
+            <Route path="/advertisement" element={<Advertisement/>}/>
             <Route path="/careers" element={<Careers/>}></Route>
             <Route path="/tours" element={<Tours/>}/>
 
