@@ -27,11 +27,26 @@ export function servicesFor(p) {
 
 export const stages = ['Site preparation', 'Foundation', 'Structure', 'Finishes', 'Handover'];
 const secure = src => src?.replace('http://res.cloudinary.com/', 'https://res.cloudinary.com/');
-function Comparison({ before, after, a, b }) {
+export function initialComparison(project) {
+    if (project.comparison !== undefined) return project.comparison
+    const id = project._id
+    const pair = galleryNotes[id]?.pair.map(key=>project.images.find(url=>filename(url)===key))
+    if (pair?.every(Boolean)) {
+        const [,,,leftLabel,rightLabel] = tours[id]
+        return {title:leftLabel==='Day'?'Day and night':'Compare project views',leftLabel,rightLabel,left:pair[0],right:pair[1]}
+    }
+    const photos=project.stagePhotos || []
+    if (photos[0] && photos[4] && [photos[0],photos[4]].every(url=>project.images.includes(url))) {
+        return {title:'Before and after',leftLabel:'Before',rightLabel:'After',left:photos[0],right:photos[4]}
+    }
+    return null
+}
+
+export function Comparison({ before, after, a, b, heading }) {
     const [split, setSplit] = useState(50);
     const [failed, setFailed] = useState(false);
     if (!before || !after || failed || before === after) return null;
-    const title = a === 'Day' ? 'Day and night' : a === 'Before' ? 'Before and after' : 'Compare project views';
+    const title = heading || (a === 'Day' ? 'Day and night' : a === 'Before' ? 'Before and after' : 'Compare project views');
     return <>
             <h3>{title}</h3>
             <div className="pf-compare">
@@ -51,7 +66,7 @@ function StagePhotos({ project }) {
         return url && project.images.includes(url) ? secure(url) : null;
     });
     return <>
-        <Comparison before={photos[0]} after={photos[4]} a="Before" b="After"/>
+        {project.comparison === undefined && <Comparison before={photos[0]} after={photos[4]} a="Before" b="After"/>}
         {photos.some(Boolean) && <>
             <h3>Construction timeline</h3>
             <ol className="pf-stages">
@@ -69,7 +84,9 @@ export function CaseStudy({project,id}) {
     const tour = tours[id];
     const [,,,a,b] = tour || [];
     const pair = galleryNotes[id]?.pair.map(key=>project.images.find(url=>filename(url)===key));
-    const curated = pair?.every(Boolean);
+    const custom = project.comparison;
+    const available = [project.mainPicture,...project.images];
+    const curated = custom === undefined && pair?.every(Boolean);
     const services = servicesFor({...project,_id:id}).join(' · ');
     return <section className="pf-story">
         <span className="pf-label">Case study · {tour?.[0] || 'Project'}</span>
@@ -77,6 +94,8 @@ export function CaseStudy({project,id}) {
         <dl>{[['Location',project.location],['Plot dimensions',project.dimensions],['Duration',project.duration+' months'],['Services',services]].filter(([,value])=>value).map(([key,value])=>
             <div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl>
         <div className="pf-description" dangerouslySetInnerHTML={{__html:project.description}}/>
+        {custom && available.includes(custom.left) && available.includes(custom.right) &&
+            <Comparison before={secure(custom.left)} after={secure(custom.right)} a={custom.leftLabel} b={custom.rightLabel} heading={custom.title}/>}
         {curated && <Comparison before={secure(pair[0])} after={secure(pair[1])} a={a} b={b}/>}
         <TourViewer url={project.tourURL || sample || ''} title={project.tourURL ? '360° walkthrough' : 'Local sample · Fitness Choice Gym (separate demo)'}/>
         <StagePhotos project={project}/>

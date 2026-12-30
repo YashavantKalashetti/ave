@@ -280,3 +280,28 @@ test('career deletion requires admin, CSRF and bounded explicit IDs',async t=>{
         assert.deepEqual(calls.at(-1),{_id:{$in:selection}})
     }
 })
+
+test('comparison requires admin CSRF, distinct images and project membership',async t=>{
+    t.mock.method(mongoose,'connect',async()=>{})
+    t.mock.method(mongoose.model('ApiRequestWindow'),'updateOne',async()=>({}))
+    t.mock.method(require('./models/admin'),'findOne',()=>({select:async()=>({_id:'admin'})}))
+    const token=signAdminToken({_id:'admin'})
+    const auth={cookie:'__Host-ave-admin='+token}
+    const headers={...auth,'x-csrf-token':verifyAdminToken(token).csrf}
+    const path='/api/data/comparison/'+'a'.repeat(24)
+    const patch=(comparison,h=headers)=>handler({rawUrl:'https://example.test'+path,path,
+        httpMethod:'PATCH',headers:{...h,'content-type':'application/json'},body:JSON.stringify({comparison})},{})
+    const c={title:'Details',leftLabel:'Plan',rightLabel:'Built',left:'a.jpg',right:'b.jpg'}
+    let filter
+    t.mock.method(require('./models/project'),'findOneAndUpdate',(query,update)=>{
+        filter=query
+        return {select:async()=>update.$set}
+    })
+    assert.equal((await patch(c,{})).statusCode,401)
+    assert.equal((await patch(c,auth)).statusCode,403)
+    assert.equal((await patch({...c,right:c.left})).statusCode,400)
+    assert.equal((await patch({...c,title:''})).statusCode,400)
+    assert.equal((await patch(c)).statusCode,200)
+    assert.deepEqual(filter.$and,[c.left,c.right].map(url=>({$or:[{mainPicture:url},{images:url}]})))
+    assert.equal((await patch(null)).statusCode,200)
+})

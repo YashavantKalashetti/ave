@@ -299,6 +299,12 @@ router.post('/newProject', adminAuthentication, upload.fields([
         const tourURL = req.body.tourURL ? kuulaLink(req.body.tourURL) : ''
         if (tourURL === null) return res.status(400).json({error:'Use a public Kuula post or share link.'})
         const galleryFiles = req.files?.extraImage || []
+        let comparison
+        if (req.body.comparison !== undefined) {
+            try { comparison = JSON.parse(req.body.comparison) } catch { return res.sendStatus(400) }
+            if (!validComparison(comparison) || ![comparison.left,comparison.right].every(i=>
+                Number.isInteger(i) && i>=0 && i<=galleryFiles.length)) return res.sendStatus(400)
+        }
         const labels = uploadLabels(req.body, galleryFiles.length)
         if (!labels || !validService(req.body.mainService ?? '')) return res.status(400).json({error:'Invalid photo categories.'})
         const mainPicture = await uploadOnCloudinary(req.files.mainPicture[0].path)
@@ -308,16 +314,27 @@ router.post('/newProject', adminAuthentication, upload.fields([
 
         const photoServices = req.body.mainService ? [{url:mainPicture.url,service:req.body.mainService}] : []
         const galleryUrls = []
+        const byIndex = [mainPicture.url]
 
         for (const [index,file] of galleryFiles.entries()) {
             const uploaded = await uploadOnCloudinary(file.path)
             if (uploaded?.url) {
+                byIndex[index+1] = uploaded.url
                 galleryUrls.push(uploaded.url)
                 if (labels[index]) photoServices.push({url:uploaded.url,service:labels[index]})
             }
         }
 
+        if (comparison) {
+            comparison.left = byIndex[comparison.left]
+            comparison.right = byIndex[comparison.right]
+            if (!comparison.left || !comparison.right) {
+                await cleanupImages([mainPicture.url,...galleryUrls])
+                return res.status(400).json({error:'Comparison image upload failed. Please retry.'})
+            }
+        }
         const project = await Project.create({
+            comparison,
             name: name.trim(),
             location: location.trim(),
             dimensions: dimensions.trim(),
@@ -433,6 +450,7 @@ router.patch('/update-main-picture/:id', adminAuthentication, upload.single('mai
             labels.push({url:uploaded.url,service:req.body.mainService})
         }
         project.photoServices = labels
+        if ([project.comparison?.left,project.comparison?.right].includes(previousPicture)) project.comparison=null
         project.mainPicture = uploaded.url
         await project.save()
 
@@ -535,6 +553,30 @@ router.patch('/update-video/:id', adminAuthentication, async (req, res) => {
     }
 })
 
+function validComparison(c) {
+    return c && typeof c==='object' && Object.keys(c).length===5 && c.left!==c.right &&
+        ['title','leftLabel','rightLabel'].every(k=>typeof c[k]==='string' && c[k].trim() &&
+            c[k].length <= (k==='title'?80:24))
+}
+
+router.patch('/comparison/:id',adminAuthentication,async (req,res,next)=>{
+    const c = req.body?.comparison
+    const query = {_id:req.params.id}
+    if (!mongoose.isObjectIdOrHexString(query._id)) return res.sendStatus(400)
+    if (c !== null) {
+        if (!validComparison(c) || ![c.left,c.right].every(v=>typeof v==='string' && v.length>0)) {
+            return res.status(400).json({error:'Choose two different photos and complete the labels.'})
+        }
+        query.$and = [c.left,c.right].map(url=>({$or:[{mainPicture:url},{images:url}]}))
+    }
+    try {
+        const saved = await Project.findOneAndUpdate(query,{$set:{comparison:c}},
+            {returnDocument:'after',runValidators:true}).select('comparison')
+        if (!saved) return res.status(409).json({error:'Project or photos changed. Refresh and try again.'})
+        res.json({comparison:saved.comparison})
+    } catch(error) {next(error)}
+})
+
 // Reorder project gallery images
 router.patch('/stage-photos/:id', adminAuthentication, async (req, res) => {
     const { id } = req.params
@@ -608,6 +650,7 @@ router.delete('/delete-image/:id', adminAuthentication, async (req, res) => {
         const updated = await Project.findOneAndUpdate({ _id:id, images:imageUrl }, [{ $set: {
             images: { $filter: { input: '$images', cond: { $ne: ['$$this', match] } } },
             photoServices: { $filter: { input: { $ifNull: ['$photoServices', []] }, cond: { $ne: ['$$this.url', match] } } },
+            comparison: { $cond: [{$in:[match,['$comparison.left','$comparison.right']]},null,'$comparison'] },
             stagePhotos: { $map: { input: { $ifNull: ['$stagePhotos', []] },
                 in: { $cond: [{ $eq: ['$$this', match] }, '', '$$this'] } } }
         } }], { new: true, updatePipeline: true })

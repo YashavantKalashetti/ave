@@ -105,6 +105,7 @@ const Project = () => {
                         description: DOMPurify.sanitize(project.description),
                         mainPicture: project?.mainPicture,
                         images: Array.isArray(project?.images) ? project.images.filter(Boolean) : [],
+                        comparison: project.comparison,
                         stagePhotos: project.stagePhotos || [],
                         photoServices: project.photoServices || [],
                         videoURL: project?.videoURL,

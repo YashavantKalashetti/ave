@@ -1,3 +1,4 @@
+import { SavedComparison } from './ComparisonEditor';
 import { adminAuthHeaders } from '../../utils/adminAuth';
 import React, { useEffect, useState } from 'react';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -590,6 +591,8 @@ function FileUpload() {
                     </div>
                 </div>
 
+                {project && <SavedComparison key={project._id} project={project}
+                    onSaved={comparison => setProject(p=>({...p,comparison}))}/>}
                 {project && <StageEditor key={project._id} project={project}
                     onSaved={stagePhotos => setProject(p => ({...p,stagePhotos}))}/>}
                 {/* Video URL */}
