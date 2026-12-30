@@ -255,3 +255,28 @@ test('public form types, origin, size and query safeguards',async t=>{
     assert.equal((await post(valid,{'content-type':'text/plain'})).statusCode,415)
     assert.equal((await post({...valid,requirements:'a'.repeat(35000)})).statusCode,413)
 })
+
+test('career deletion requires admin, CSRF and bounded explicit IDs',async t=>{
+    t.mock.method(mongoose,'connect',async()=>{})
+    t.mock.method(mongoose.model('ApiRequestWindow'),'updateOne',async()=>({}))
+    t.mock.method(require('./models/admin'),'findOne',()=>({select:async()=>({_id:'admin'})}))
+    const calls=[]
+    t.mock.method(require('./models/careerApplication'),'deleteMany',async filter=>{
+        calls.push(filter)
+        return {deletedCount:filter._id.$in.length}
+    })
+    const token=signAdminToken({_id:'admin'})
+    const auth={cookie:'__Host-ave-admin='+token}
+    const headers={...auth,'x-csrf-token':verifyAdminToken(token).csrf}
+    const remove=(ids,h=headers)=>handler({rawUrl:'https://example.test/api/careers',path:'/api/careers',
+        httpMethod:'DELETE',headers:{...h,'content-type':'application/json'},body:JSON.stringify({ids})},{})
+    const ids=['a'.repeat(24),'b'.repeat(24)]
+    assert.equal((await remove(ids,{})).statusCode,401)
+    assert.equal((await remove(ids,auth)).statusCode,403)
+    for (const bad of [[],[{}],['invalid'],Array(21).fill(ids[0])]) assert.equal((await remove(bad)).statusCode,400)
+    assert.equal(calls.length,0)
+    for (const selection of [[ids[0]],ids]) {
+        assert.equal(JSON.parse((await remove(selection)).body).deleted,selection.length)
+        assert.deepEqual(calls.at(-1),{_id:{$in:selection}})
+    }
+})

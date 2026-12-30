@@ -44,10 +44,14 @@ router.post('/', require('../middlewares/rateLimit').careers, async (req,res,nex
 })
 
 router.get('/', admin, async (req,res,next) => {
+    const query = (req.query.q || '').trim()
+    if (query.length > 100) return res.sendStatus(400)
+    const literal = new RegExp(query.replace(/[.*+?^$\{\}()|[\]\\]/g, '\\$&'), 'i')
+    const filter = query ? {$or:[{name:literal},{email:literal}]} : {}
     const page = Number(req.query.page || 1)
     if (!Number.isSafeInteger(page) || page < 1 || page > 100000) return res.sendStatus(400)
     try {
-        const rows = await Application.find().select('name email createdAt resumeUrl')
+        const rows = await Application.find(filter).select('name email createdAt resumeUrl')
             .sort({_id:-1}).skip((page-1)*20).limit(21).lean()
         res.json({applications:rows.slice(0,20).map(row=>({...row,resumeUrl:resumeLink(row.resumeUrl)})), more:rows.length > 20})
     } catch (error) { next(error) }
@@ -60,6 +64,20 @@ router.get('/:id/resume', admin, async (req,res,next) => {
         if (!record?.resume) return res.sendStatus(404)
         res.set('Content-Security-Policy', "default-src 'none'; sandbox")
         res.attachment('resume-' + record.id + '.pdf').send(record.resume)
+    } catch (error) { next(error) }
+})
+
+// Both single and bulk actions require an explicit, bounded selection.
+router.delete('/', admin, async (req,res,next)=>{
+    const ids = req.body?.ids
+    if (!Array.isArray(ids) || !ids.length || ids.length > 20 ||
+        !ids.every(id=>typeof id === 'string' && /^[a-f0-9]{24}$/.test(id)) ||
+        new Set(ids).size !== ids.length) {
+        return res.status(400).json({error:'Select up to 20 applications.'})
+    }
+    try {
+        const result = await Application.deleteMany({_id:{$in:ids}})
+        res.json({deleted:result.deletedCount})
     } catch (error) { next(error) }
 })
 
