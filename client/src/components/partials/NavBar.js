@@ -79,6 +79,7 @@ const NavBar = () => {
                             <li><NavLink className="dropdown-item" to="/admin/quotations">Enquiry Quotations</NavLink></li>
                             <li><NavLink className="dropdown-item" to="/admin/quotes">Construction BOQ &amp; Quotation</NavLink></li>
                             <li><NavLink className="dropdown-item" to="/admin/interiors">Interior BOQ &amp; Quotation</NavLink></li>
+                            <li><NavLink className="dropdown-item" to="/admin/careers">Career Applications</NavLink></li>
                             <li><NavLink className="dropdown-item" to="/admin/partners">Manage Partners</NavLink></li>
                             <li><NavLink className="dropdown-item" to="/admin/testimonials">Manage Reviews</NavLink></li>
                             <li><NavLink className="dropdown-item" to="/admin/featured">⭐ Featured Showcase</NavLink></li>

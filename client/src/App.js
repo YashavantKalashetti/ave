@@ -10,7 +10,7 @@ import NotFound from "./ErrorsAndLoaders/NotFound";
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import MainPage from "./components/MainPage";
-import Careers from "./components/Careers";
+import Careers, { CareerApplications } from "./components/Careers";
 import AdminSignUp from "./components/authPages/AdminSignUp";
 import AdminLayout from "./components/AdminLayout";
 import AdminSignIn from "./components/authPages/AdminSignIn";
@@ -92,6 +92,7 @@ function App() {
                   <Route path=":id/print" element={<BoqPrint/>}></Route>
                   <Route path=":id" element={<BoqBuilder/>}></Route>
                 </Route>
+                <Route path="careers" element={<CareerApplications/>}/>
                 <Route path="partners" element={<ManagePartners/>}></Route>
                 <Route path="testimonials" element={<ManageTestimonials/>}></Route>
                 <Route path="featured" element={<ManageFeatured/>}></Route>

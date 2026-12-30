@@ -1,6 +1,8 @@
 const mongoose = require('mongoose')
 const serverless = require('serverless-http')
-const handle = serverless(require('../index'))
+const handle = serverless(require('../index'), {
+    binary: ['application/pdf', ...(process.env.BINARY_CONTENT_TYPES || '').split(',').filter(Boolean)]
+})
 
 let connection
 exports.handler = async (event, context) => {

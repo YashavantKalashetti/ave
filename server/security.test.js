@@ -189,3 +189,55 @@ test('Netlify adapter sets and reads a secure cookie without disclosing the JWT'
     assert.equal((await request('logout','POST',{cookie},'{}')).statusCode,403)
     assert.equal((await request('logout','POST',{cookie,'x-csrf-token':data.csrf},'{}')).statusCode,204)
 })
+
+test('careers validates uploads, normalizes emails and restricts profiles and binary downloads', async t=>{
+    const Application = require('./models/careerApplication')
+    assert.ok(Application.schema.indexes().some(([fields,options])=>fields.email && options.unique))
+    t.mock.method(mongoose,'connect',async()=>{})
+    t.mock.method(mongoose.model('ApiRequestWindow'),'updateOne',async()=>({}))
+    t.mock.method(Application,'init',async()=>{})
+    let saved
+    t.mock.method(Application,'create',async row=>{
+        if (saved?.email===row.email) throw Object.assign(Error(),{code:11000})
+        saved=new Application(row)
+    })
+    const path='/api/careers'
+    const invoke=(suffix='',headers={},body)=>handler({
+        rawUrl:'https://example.test'+path+suffix, path:path+suffix, httpMethod:body?'POST':'GET',
+        headers,body:body?.toString('base64'),isBase64Encoded:!!body
+    },{})
+    const submit=async(email,pdf)=>{
+        const form=new FormData()
+        form.set('email',email)
+        form.set('name','Alex')
+        form.set('resume',new Blob([pdf],{type:'application/pdf'}),'resume.pdf')
+        const request=new Request('https://example.test',{method:'POST',body:form})
+        const buffer=Buffer.from(await request.arrayBuffer())
+        return invoke('',{'content-type':request.headers.get('content-type'),'content-length':String(buffer.length)},buffer)
+    }
+    const bytes=Buffer.from('%PDF-1.7\nRésumé\n%%EOF')
+    assert.equal((await submit('alex@example.org','invalid')).statusCode,400)
+    assert.equal((await submit('bad',bytes)).statusCode,400)
+    assert.equal((await submit('alex@example.org',Buffer.alloc(2100000))).statusCode,400)
+    const first=await submit(' Alex@Example.org ',bytes)
+    assert.equal(first.statusCode,200)
+    assert.equal(saved.email,'alex@example.org')
+    const duplicate=await submit('alex@example.org','%PDF-1.4\nsecond\n%%EOF')
+    assert.equal(duplicate.statusCode,200)
+    assert.equal(first.body,duplicate.body)
+    const suffix='/'+saved.id+'/resume'
+    assert.equal((await invoke()).statusCode,401)
+    assert.equal((await invoke(suffix)).statusCode,401)
+    const headers={cookie:'__Host-ave-admin='+signAdminToken({_id:'admin'})}
+    t.mock.method(require('./models/admin'),'findOne',()=>({select:async()=>({_id:'admin'})}))
+    t.mock.method(Application,'find',()=>({
+        select(fields){assert.equal(fields,'name email createdAt');return this},
+        sort(){return this},skip(){return this},limit(){return this},lean:async()=>[{email:saved.email}]
+    }))
+    assert.equal(JSON.parse((await invoke('',headers)).body).applications[0].email,saved.email)
+    t.mock.method(Application,'findById',()=>({select:async()=>saved}))
+    const download=await invoke(suffix,headers)
+    assert.equal(download.statusCode,200)
+    assert.equal(download.isBase64Encoded,true)
+    assert.deepEqual(Buffer.from(download.body,'base64'),bytes)
+})
