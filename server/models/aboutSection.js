@@ -4,6 +4,7 @@ const mongoose = require('mongoose')
 module.exports = mongoose.model('AboutSection', new mongoose.Schema({
     _id: String,
     revision: Number,
+    removed: Boolean,
     heading: String,
     fullName: String,
     role: String,

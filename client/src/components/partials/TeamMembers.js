@@ -41,7 +41,7 @@ His leadership is driven by client satisfaction, professional excellence and bui
       }
     ];
   
-    const Members = ({ allAdmins, canEdit, onSave }) => {
+    const Members = ({ allAdmins, canEdit, onSave, onRemove }) => {
       if (!Array.isArray(allAdmins)) {
         return <h1>No members exist</h1>; 
       }
@@ -91,7 +91,7 @@ His leadership is driven by client satisfaction, professional excellence and bui
                 <h2>{admin.fullName}</h2>
                 <h5>{admin.role}</h5> <br />
                 <p style={{whiteSpace:'pre-line',overflowWrap:'anywhere'}}>{admin.roleDescription}</p>
-                {canEdit && <AboutEditor section={admin} onSave={onSave}/>}
+                {canEdit && <AboutEditor section={admin} onSave={onSave} onRemove={onRemove}/>}
               </div>
             </div>
 
@@ -102,6 +102,7 @@ His leadership is driven by client satisfaction, professional excellence and bui
   
 const TeamMembers = () => {
     const {user}=useContext(AuthContext)
+    const [notice,setNotice]=useState('')
     const [content,setContent]=useState(null)
     const [failed,setFailed]=useState(false)
     useEffect(()=>{
@@ -116,7 +117,14 @@ const TeamMembers = () => {
     const canEdit=user?.isAdmin && !!content
     const heading=content?.heading || {_id:'heading',heading:'Our Team'}
     const save=section=>setContent(current=>({...current,[section._id]:section}))
-    const allAdmins=defaults.map(profile=>({...profile,...content?.[profile._id]}))
+    const remove=(id,warning)=>{
+        save({_id:id,removed:true})
+        setNotice(warning || 'Team member deleted.')
+    }
+    const allAdmins=content ? [
+        ...defaults.map(profile=>({...profile,...content[profile._id]})),
+        ...Object.values(content).filter(item=>item._id!=='heading' && !defaults.some(p=>p._id===item._id))
+    ].filter(item=>!item.removed) : []
     return (
       <div className="mt-3 mb-3">
         <div style={{display:"flex",justifyContent:"center",alignItems:"center"}}>
@@ -125,7 +133,10 @@ const TeamMembers = () => {
 
         {canEdit && <AboutEditor section={heading} onSave={save}/>}
         {user?.isAdmin && failed && <p role="alert">Could not load saved profiles. Refresh to edit.</p>}
-        <Members allAdmins={allAdmins} canEdit={canEdit} onSave={save}/>
+        {canEdit && <AboutEditor onSave={save}/>}
+        {canEdit && notice && <p role="status">{notice}</p>}
+        {failed && !canEdit && !user?.isAdmin && <p>Unable to load team members. Please refresh.</p>}
+        <Members onRemove={remove} allAdmins={allAdmins} canEdit={canEdit} onSave={save}/>
       </div>
     );
   };

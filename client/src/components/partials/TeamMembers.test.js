@@ -21,3 +21,22 @@ test('only admins can change About Us directly on the page',async()=>{
         expect(screen.getByLabelText(/Replace photo/).type).toBe('file')
     } finally {global.fetch=prior}
 })
+
+test('admins add and remove a member while deleted defaults remain hidden',async()=>{
+    const prior=global.fetch
+    const confirm=jest.spyOn(window,'confirm').mockReturnValue(true)
+    const member={_id:'new',fullName:'New member',instagramURL:'',revision:1}
+    global.fetch=jest.fn(async(_,opts)=>({ok:true,json:async()=>opts.method==='POST'?{section:member}:
+        opts.method==='DELETE'?{removed:'new'}:{sections:[{_id:'sachin',removed:true}]}}))
+    try {
+        const view=render(<AuthContext.Provider value={{user:{isAdmin:true}}}><TeamMembers/></AuthContext.Provider>)
+        fireEvent.click(await screen.findByText('Add team member'))
+        expect(screen.queryByText('Sachin S Bilagi')).toBeNull()
+        fireEvent.submit(view.container.querySelector('form'))
+        await screen.findByText('New member')
+        fireEvent.click(screen.getAllByText('Delete member')[1])
+        await screen.findByText('Team member deleted.')
+        expect(screen.queryByText('New member')).toBeNull()
+        expect(confirm).toHaveBeenCalledTimes(1)
+    } finally {global.fetch=prior;confirm.mockRestore()}
+})

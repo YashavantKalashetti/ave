@@ -328,11 +328,11 @@ test('about edits require CSRF and replace photos only after saving',async t=>{
     const token=signAdminToken({_id:'admin'})
     const auth={cookie:'__Host-ave-admin='+token}
     const headers={...auth,'x-csrf-token':verifyAdminToken(token).csrf}
-    async function save(h,revision,photo){
+    async function save(h,revision,photo,creating=false){
         const body=new FormData()
         for(const [key,value] of Object.entries({revision,fullName:'Example',role:'Co-founder',roleDescription:'Bio',email:'',instagramURL:''})) body.set(key,value)
         if(photo) body.set('photo',new Blob([Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=','base64')],{type:'image/png'}),'photo.png')
-        return fetch(url,{method:'PATCH',headers:h,body})
+        return fetch(creating?url.replace('/sachin',''):url,{method:creating?'POST':'PATCH',headers:h,body})
     }
     assert.equal((await save({},1)).status,401)
     assert.equal((await save(auth,1)).status,403)
@@ -340,4 +340,21 @@ test('about edits require CSRF and replace photos only after saving',async t=>{
     assert.equal((await save(headers,1,false)).status,200)
     assert.equal((await save(headers,1,true)).status,200)
     assert.deepEqual(events,['save','upload','save','delete old'])
+    const del=(id,h=headers)=>fetch(url.replace('sachin',id),{method:'DELETE',headers:{...h,'Content-Type':'application/json'},body:JSON.stringify({revision:1})})
+    assert.equal((await del('sachin',{})).status,401)
+    assert.equal((await del('sachin',auth)).status,403)
+    assert.equal((await del('heading')).status,400)
+    t.mock.method(Section,'findOneAndReplace',async (filter,doc)=>{
+        assert.equal(doc.removed,true)
+        assert.equal(doc.profileImageURL,undefined)
+        events.push('hide')
+        return {profileImageURL:cdn+'old.png'}
+    })
+    assert.equal((await del('sachin')).status,200)
+    assert.deepEqual(events.slice(-2),['hide','delete old'])
+    Section.findById.mock.mockImplementation(()=>({lean:async()=>null}))
+    assert.equal((await save(headers,0,true,true)).status,200)
+    t.mock.method(Section,'findOneAndDelete',async()=>{events.push('remove');return {profileImageURL:cdn+'new.png'}})
+    assert.equal((await del('a'.repeat(24))).status,200)
+    assert.deepEqual(events.slice(-2),['remove','delete new'])
 })

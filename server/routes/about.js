@@ -5,11 +5,13 @@ const upload = require('../services/Multer')
 const uploadPhoto = require('../services/Cloudinary')
 const cleanup = require('../services/cleanupImages')
 const Section = require('../models/aboutSection')
-const keys = ['heading','mahesh','sachin']
+const {ObjectId} = require('mongoose').Types
+const originals = ['mahesh','sachin']
+const memberKey = key=>originals.includes(key) || /^[a-f0-9]{24}$/.test(key)
 
 router.get('/',async(req,res,next)=>{
     try {
-        const sections = await Section.find({_id:{$in:keys}}).lean()
+        const sections = await Section.find({}).sort({_id:1}).lean()
         res.json({sections})
     } catch(error) {next(error)}
 })
@@ -29,10 +31,15 @@ function validate(key,body) {
     return data
 }
 
-router.patch('/:key',admin,upload.single('photo'),async(req,res,next)=>{
-    const key=req.params.key
+router.post('/',admin,upload.single('photo'),saveSection)
+router.patch('/:key',admin,upload.single('photo'),saveSection)
+
+async function saveSection(req,res,next) {
+    const creating=req.method==='POST'
+    const key=creating ? new ObjectId().toString() : req.params.key
+    if (creating && !req.file) return res.status(400).json({error:'Choose a profile photo.'})
     const revision=Number(req.body?.revision)
-    if (!keys.includes(key) || !Number.isSafeInteger(revision) || revision<0 ||
+    if ((!memberKey(key) && key!=='heading') || !Number.isSafeInteger(revision) || revision<0 ||
         (key==='heading' && req.file)) return res.sendStatus(400)
     if (req.file && (req.file.size>4*1024*1024 || !['image/jpeg','image/png','image/webp'].includes(req.file.mimetype))) {
         return res.status(400).json({error:'Choose a JPEG, PNG or WebP up to 4 MB.'})
@@ -43,6 +50,7 @@ router.patch('/:key',admin,upload.single('photo'),async(req,res,next)=>{
     const conflict=()=>res.status(409).json({error:'This section changed. Refresh before editing again.'})
     try {
         const previous=await Section.findById(key).lean()
+        if (previous?.removed || (!creating && !previous && !originals.includes(key) && key!=='heading')) return conflict()
         if ((previous?.revision ?? 0)!==revision) return conflict()
         if (req.file) {
             const asset=await uploadPhoto(req.file.path)
@@ -60,6 +68,27 @@ router.patch('/:key',admin,upload.single('photo'),async(req,res,next)=>{
         res.json({section:saved,...result})
     } catch(error) {
         if (!saved && changes.profileImageURL) await cleanup([changes.profileImageURL])
+        if (error.code===11000) return conflict()
+        next(error)
+    }
+}
+
+router.delete('/:key',admin,async(req,res,next)=>{
+    const key=req.params.key
+    const revision=req.body?.revision
+    if (!memberKey(key) || !Number.isSafeInteger(revision) || revision<0) return res.sendStatus(400)
+    const conflict=()=>res.status(409).json({error:'Profile changed. Refresh before deleting.'})
+    try {
+        const filter={_id:key,revision,removed:{$ne:true}}
+        // A bundled profile needs a marker so it cannot reappear on reload.
+        const previous=originals.includes(key)
+            ? await Section.findOneAndReplace(filter,{_id:key,revision:revision+1,removed:true},
+                {upsert:revision===0,returnDocument:'before'})
+            : await Section.findOneAndDelete(filter)
+        if (!previous && !(originals.includes(key) && revision===0)) return conflict()
+        const result=previous?.profileImageURL ? await cleanup([previous.profileImageURL]) : {}
+        res.json({removed:key,...result})
+    } catch(error) {
         if (error.code===11000) return conflict()
         next(error)
     }
