@@ -3,9 +3,13 @@ import instagram from "../../images/social-media/instagram.jpg"
 import facebook from "../../images/social-media/facebook.png"
 import email from "../../images/social-media/email.jpg"
 
-const TeamMembers = () => {
-    const allAdmins = [
+import {useContext,useEffect,useState} from 'react'
+import {AuthContext} from '../../contexts/AuthContext'
+import AboutEditor from './AboutEditor'
+
+    const defaults = [
       {
+        _id:'mahesh',
         profileImageURL:
           "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTMTF9k1U65H6_EdFJxFtr3-SskyDfoKD7GRwZQGyDVYw&s",
         instagramURL: "https://www.instagram.com/mahesh_hadalgi/",
@@ -21,6 +25,7 @@ His leadership is driven by client satisfaction, professional excellence and bui
         email:"maheshhadalgi@gmail.com"
       },
       {
+        _id:'sachin',
         profileImageURL: sachinPhoto,
         instagramURL: "https://www.instagram.com/im.sachin46",
         fullName: "Sachin S Bilagi",
@@ -36,7 +41,7 @@ His leadership is driven by client satisfaction, professional excellence and bui
       }
     ];
   
-    const Members = ({ allAdmins }) => {
+    const Members = ({ allAdmins, canEdit, onSave }) => {
       if (!Array.isArray(allAdmins)) {
         return <h1>No members exist</h1>; 
       }
@@ -44,7 +49,7 @@ His leadership is driven by client satisfaction, professional excellence and bui
       return (
         <div style={{margin:"10px"}}>
           {allAdmins.map((admin, index) => (
-            <div className="row" key={index}>
+            <div className="row" key={admin._id}>
               <div className="col-md-4 mt-3">
                 <div className="container mt-2 mb-2" style={{ display: 'flex', flexDirection: 'column', padding: '5px' }}>
                   <div className="container m-2">
@@ -53,23 +58,23 @@ His leadership is driven by client satisfaction, professional excellence and bui
                       <div className="card">
 
                         <div className="card__side front-side " >
-                            <img className="member--image" src={admin.profileImageURL} alt="profile-image" />
+                            <img className="member--image" src={admin.profileImageURL} alt={admin.fullName} />
                         </div>
   
                         <div className="card__side card__side--back">
                           <div id="zoom" style={{ backdropFilter: 'blur(100px)', padding: '2vw', borderRadius: '15px' }}>
                             {admin.instagramURL.length !== 0 && (
-                              <a href={admin.instagramURL} target="_blank">
+                              <a href={admin.instagramURL} target="_blank" rel="noopener noreferrer">
                                 <img className="socialmedia" src={instagram} alt="Instagram Link" />
                               </a>
                             )}
                             {admin.facebookURL && admin.facebookURL.length !== 0 && (
-                              <a href={admin.linkedinURL} target="_blank">
+                              <a href={admin.linkedinURL} target="_blank" rel="noopener noreferrer">
                                 <img className="socialmedia" src={facebook} alt="LinkedIn Link" />
                               </a>
                             )}
                             {admin.email && admin.email.length !== 0 && (
-                              <a href={`mailto:${admin.email}`} target="_blank">
+                              <a href={`mailto:${admin.email}`} target="_blank" rel="noopener noreferrer">
                               <img className="socialmedia" src={email} alt="Email Link" />
                             </a>
                             )}
@@ -85,7 +90,8 @@ His leadership is driven by client satisfaction, professional excellence and bui
               <div className="col-md-7 mt-3" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
                 <h2>{admin.fullName}</h2>
                 <h5>{admin.role}</h5> <br />
-                <p>{admin.roleDescription}</p>
+                <p style={{whiteSpace:'pre-line',overflowWrap:'anywhere'}}>{admin.roleDescription}</p>
+                {canEdit && <AboutEditor section={admin} onSave={onSave}/>}
               </div>
             </div>
 
@@ -94,13 +100,32 @@ His leadership is driven by client satisfaction, professional excellence and bui
       );
     };
   
+const TeamMembers = () => {
+    const {user}=useContext(AuthContext)
+    const [content,setContent]=useState(null)
+    const [failed,setFailed]=useState(false)
+    useEffect(()=>{
+        const controller=new AbortController()
+        fetch('/api/about',{signal:controller.signal,cache:'no-store'}).then(async response=>{
+            if (!response.ok) throw Error()
+            const {sections}=await response.json()
+            setContent(Object.fromEntries(sections.map(section=>[section._id,section])))
+        }).catch(()=>{if (!controller.signal.aborted) setFailed(true)})
+        return ()=>controller.abort()
+    },[])
+    const canEdit=user?.isAdmin && !!content
+    const heading=content?.heading || {_id:'heading',heading:'Our Team'}
+    const save=section=>setContent(current=>({...current,[section._id]:section}))
+    const allAdmins=defaults.map(profile=>({...profile,...content?.[profile._id]}))
     return (
       <div className="mt-3 mb-3">
         <div style={{display:"flex",justifyContent:"center",alignItems:"center"}}>
-            <h1 style={{borderBottom:"2px solid black"}}>Our Team</h1>
+            <h1 style={{borderBottom:"2px solid black"}}>{heading.heading}</h1>
         </div>
 
-        <Members allAdmins={allAdmins} />
+        {canEdit && <AboutEditor section={heading} onSave={save}/>}
+        {user?.isAdmin && failed && <p role="alert">Could not load saved profiles. Refresh to edit.</p>}
+        <Members allAdmins={allAdmins} canEdit={canEdit} onSave={save}/>
       </div>
     );
   };

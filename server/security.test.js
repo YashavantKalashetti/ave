@@ -305,3 +305,39 @@ test('comparison requires admin CSRF, distinct images and project membership',as
     assert.deepEqual(filter.$and,[c.left,c.right].map(url=>({$or:[{mainPicture:url},{images:url}]})))
     assert.equal((await patch(null)).statusCode,200)
 })
+
+test('about edits require CSRF and replace photos only after saving',async t=>{
+    const Section=require('./models/aboutSection')
+    const cloud=require('cloudinary').v2
+    const cdn='https://res.cloudinary.com/test/image/upload/v1/'
+    t.mock.method(mongoose.model('ApiRequestWindow'),'updateOne',async()=>({}))
+    t.mock.method(require('./models/admin'),'findOne',()=>({select:async()=>({_id:'admin'})}))
+    t.mock.method(cloud,'config',()=>({cloud_name:'test'}))
+    const events=[]
+    t.mock.method(cloud.uploader,'upload',async()=>{events.push('upload');return {secure_url:cdn+'new.png'}})
+    t.mock.method(cloud.uploader,'destroy',async id=>{events.push('delete '+id);return {result:'ok'}})
+    for(const model of ['project','partner','testimonial','aboutSection']){
+        t.mock.method(require('./models/'+model),'find',()=>({lean:async()=>[]}))
+    }
+    t.mock.method(Section,'findById',()=>({lean:async()=>({revision:1,profileImageURL:cdn+'old.png'})}))
+    t.mock.method(Section,'findOneAndUpdate',(_,update)=>{events.push('save');return update.$set})
+    const server=app.listen(0,'127.0.0.1')
+    await require('node:events').once(server,'listening')
+    t.after(()=>server.close())
+    const url='http://127.0.0.1:'+server.address().port+'/api/about/sachin'
+    const token=signAdminToken({_id:'admin'})
+    const auth={cookie:'__Host-ave-admin='+token}
+    const headers={...auth,'x-csrf-token':verifyAdminToken(token).csrf}
+    async function save(h,revision,photo){
+        const body=new FormData()
+        for(const [key,value] of Object.entries({revision,fullName:'Example',role:'Co-founder',roleDescription:'Bio',email:'',instagramURL:''})) body.set(key,value)
+        if(photo) body.set('photo',new Blob([Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=','base64')],{type:'image/png'}),'photo.png')
+        return fetch(url,{method:'PATCH',headers:h,body})
+    }
+    assert.equal((await save({},1)).status,401)
+    assert.equal((await save(auth,1)).status,403)
+    assert.equal((await save(headers,0,true)).status,409)
+    assert.equal((await save(headers,1,false)).status,200)
+    assert.equal((await save(headers,1,true)).status,200)
+    assert.deepEqual(events,['save','upload','save','delete old'])
+})

@@ -65,6 +65,7 @@ app.use('/api', (req,res,next)=>{
     next()
 })
 
+app.use('/api/about', require('./routes/about'))
 app.use('/api/careers', require('./routes/careers'))
 app.use('/api/auth/', homeRoute)
 app.use('/api/data/', dataRoute)

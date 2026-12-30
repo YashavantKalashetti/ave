@@ -17,14 +17,15 @@ module.exports = async function cleanupImages(urls) {
     const ids = [...new Set(urls.map(imageId).filter(Boolean))]
     if (!ids.length) return {}
     try {
-        const [projects, reviews, partners] = await Promise.all([
+        const [projects, reviews, partners, team] = await Promise.all([
             Project.find({}, 'mainPicture images stagePhotos description').lean(),
             Testimonial.find({}, 'imageUrl').lean(),
-            Partner.find({}, 'logo').lean()
+            Partner.find({}, 'logo').lean(),
+            require('../models/aboutSection').find({}, 'profileImageURL').lean()
         ])
         const used = new Set([
             ...projects.flatMap(p => [p.mainPicture, ...p.images, ...(p.stagePhotos || [])]),
-            ...reviews.map(r => r.imageUrl), ...partners.map(p => p.logo)
+            ...reviews.map(r => r.imageUrl), ...partners.map(p => p.logo), ...team.map(p => p.profileImageURL)
         ].map(imageId))
         const unused = ids.filter(id => !used.has(id) && !projects.some(p => p.description?.includes('/'+id+'.')))
         const failed = []
