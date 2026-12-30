@@ -56,9 +56,9 @@ function MemberCard({admin,children}) {
         onKeyDown={event=>{if(event.key==='Escape'){setOpen(false);setHover(false)}}}>
         {available && <button type="button" className="team-flip-button" title={label}
             aria-label={label} aria-expanded={flipped} onClick={toggle}>
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            <svg width="30" height="46" viewBox="0 0 30 46" fill="none" stroke="currentColor"
                 strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M3 11a9 9 0 0 1 15-5l3 3m0-6v6h-6M21 13a9 9 0 0 1-15 5l-3-3m0 6v-6h6"/>
+                <path d="M5 42a19 19 0 0 0 0-38M11 1.5 4 4l5 6"/>
             </svg>
         </button>}
         <div className="card" data-flipped={flipped}
