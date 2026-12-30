@@ -12,7 +12,7 @@ test('only admins can change About Us directly on the page',async()=>{
         await screen.findByText('Meet us')
         expect(screen.queryByText('Edit heading')).toBeNull()
         expect(screen.queryByText('Add team member')).toBeNull()
-        expect(screen.getAllByText('Tap to connect')).toHaveLength(2)
+        expect(screen.queryByText('Tap to connect')).toBeNull()
         const flip=screen.getByRole('button',{name:/Show contact details for Sachin/})
         fireEvent.click(flip)
         expect(flip.getAttribute('aria-expanded')).toBe('true')

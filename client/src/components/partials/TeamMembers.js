@@ -3,7 +3,7 @@ import instagram from "../../images/social-media/instagram.jpg"
 import facebook from "../../images/social-media/facebook.png"
 import email from "../../images/social-media/email.jpg"
 
-import {useContext,useEffect,useState} from 'react'
+import {useContext,useEffect,useState,useRef} from 'react'
 import {AuthContext} from '../../contexts/AuthContext'
 import AboutEditor from './AboutEditor'
 
@@ -46,18 +46,26 @@ function MemberCard({admin,children}) {
     const [hover,setHover]=useState(false)
     const available=Boolean(admin.instagramURL || admin.email || admin.linkedinURL)
     const flipped=available && (open || hover)
+    const card=useRef(null)
+    const [visible,setVisible]=useState(false)
+    useEffect(()=>{
+        if (!available || !window.IntersectionObserver) return
+        const observer=new IntersectionObserver(([entry])=>{
+            setVisible(entry.isIntersecting && entry.intersectionRatio>=0.55)
+        },{threshold:0.55})
+        observer.observe(card.current)
+        return ()=>observer.disconnect()
+    },[available])
     const label=(flipped?'Show photo of ':'Show contact details for ')+admin.fullName
     const toggle=()=>{
         setHover(false)
         setOpen(!flipped)
     }
-    return <div className="card--container team-flip"
+    return <div ref={card} className="card--container team-flip" data-tilt={visible && !flipped}
         onPointerLeave={()=>setHover(false)}
         onKeyDown={event=>{if(event.key==='Escape'){setOpen(false);setHover(false)}}}>
         {available && <button type="button" className="team-flip-button" title={label}
-            aria-label={label} aria-expanded={flipped} onClick={toggle}>
-            {flipped ? 'Show photo' : 'Tap to connect'}
-        </button>}
+            aria-label={label} aria-expanded={flipped} onClick={toggle}/>}
         <div className="card" data-flipped={flipped}
             onPointerEnter={e=>{if(e.pointerType==='mouse' && !open)setHover(true)}}
             onClick={e=>{if(available && !e.target.closest('a'))toggle()}}>
