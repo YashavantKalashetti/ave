@@ -1,6 +1,6 @@
 import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
-import * as XLSX from 'xlsx';
+import { sheet, downloadWorkbook } from './workbook';
 import { calculateVillaQuote, defaultTiers, inr, PAYMENT_TERMS, selectionTitle, visibleBankFields } from './villaQuoteEngine';
 import { notesPlainText } from '../components/adminPages/quotes/NotesEditor';
 
@@ -57,7 +57,7 @@ export const downloadQuoteExcel = (quote, calc) => {
     const date = new Date(quote.updatedAt || Date.now()).toLocaleDateString('en-IN', {
         day: '2-digit', month: 'short', year: 'numeric',
     });
-    const wb = XLSX.utils.book_new();
+    const sheets = [];
 
     const summaryRows = [
         ['AVE Construction & Interiors'],
@@ -88,9 +88,7 @@ export const downloadQuoteExcel = (quote, calc) => {
             ...visibleBankFields(quote.bankDetails, quote.showBankFields).map((field) => [field.label, field.value]),
         ] : []),
     ];
-    const summarySheet = XLSX.utils.aoa_to_sheet(summaryRows);
-    summarySheet['!cols'] = [{ wch: 36 }, { wch: 42 }];
-    XLSX.utils.book_append_sheet(wb, summarySheet, 'Summary');
+    sheets.push(sheet('Summary', summaryRows, [36, 42]));
 
     const showWeight = (key) => quote.showCategoryWeights?.[key] !== false;
     const shownBreakdown = data.breakdown.filter((row) => row.tier !== 'off' && (!row.extra || (row.included || []).length > 0));
@@ -124,9 +122,7 @@ export const downloadQuoteExcel = (quote, calc) => {
             ['Compound wall', '', '', data.wallCost],
             ['Grand total', '', '', data.grandTotal],
         ];
-    const categorySheet = XLSX.utils.aoa_to_sheet(categoryRows);
-    categorySheet['!cols'] = [{ wch: 48 }, { wch: 12 }, { wch: 18 }, { wch: 16 }, { wch: 14 }, { wch: 16 }];
-    XLSX.utils.book_append_sheet(wb, categorySheet, 'Categories');
+    sheets.push(sheet('Categories', categoryRows, [48, 12, 18, 16, 14, 16]));
 
     const scopeRows = [
         ['Category', 'Package', 'Inclusion', 'Quantity', 'Rate (₹)', 'Price (₹)'],
@@ -137,9 +133,7 @@ export const downloadQuoteExcel = (quote, calc) => {
             scopeRows.push([row.name, tierLabel(item.tier), item.text, item.qty, item.itemRate, item.amount]);
         });
     });
-    const scopeSheet = XLSX.utils.aoa_to_sheet(scopeRows);
-    scopeSheet['!cols'] = [{ wch: 36 }, { wch: 16 }, { wch: 80 }, { wch: 12 }, { wch: 14 }, { wch: 14 }];
-    XLSX.utils.book_append_sheet(wb, scopeSheet, 'Scope');
+    sheets.push(sheet('Scope', scopeRows, [36, 16, 80, 12, 14, 14]));
 
     if (quote.showPaymentSchedule !== false) {
         const paymentRows = [
@@ -154,12 +148,10 @@ export const downloadQuoteExcel = (quote, calc) => {
             ['Payment Terms'],
             ...PAYMENT_TERMS.map((term) => [term]),
         ];
-        const paymentSheet = XLSX.utils.aoa_to_sheet(paymentRows);
-        paymentSheet['!cols'] = [{ wch: 44 }, { wch: 10 }, { wch: 16 }];
-        XLSX.utils.book_append_sheet(wb, paymentSheet, 'Payments');
+        sheets.push(sheet('Payments', paymentRows, [44, 10, 16]));
     }
 
-    XLSX.writeFile(wb, quoteFileName(quote, 'xlsx'));
+    return downloadWorkbook(sheets, quoteFileName(quote, 'xlsx'));
 };
 
 const A4_WIDTH_MM = 210;

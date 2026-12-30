@@ -80,7 +80,7 @@ const InteriorDashboard = () => {
         try {
             setExporting(key);
             if (kind === 'excel') {
-                downloadInteriorExcel(await fetchQuote(quote._id));
+                await downloadInteriorExcel(await fetchQuote(quote._id));
                 toast.success('Excel downloaded');
                 return;
             }

@@ -5,12 +5,12 @@ import { filename, galleryNotes, imageUrl, responsiveImage } from './galleryData
 import { servicesFor } from '../PortfolioPreview';
 import './ProjectExplorer.css';
 
-const path = id => '/projects/' + id + '?design=preview';
+const path = id => '/projects/' + id;
 const statusName = status => status === 'completed' ? 'Completed' : 'In progress';
 
 function Cards({ projects, list = false }) {
     return <div className={'studio-cards' + (list ? ' studio-list' : '')}>
-        {projects.map((p,i) => <Link key={p._id} to={path(p._id)} onClick={() => window.scrollTo(0,0)}>
+        {projects.map((p,i) => <Link key={p._id} to={path(p._id)}>
             <div className="studio-cover">
                 <img {...responsiveImage(p.mainPicture, list ? '180px' : '(max-width: 700px) 92vw, 46vw')}
                     alt={p.name} loading={i < 2 ? 'eager' : 'lazy'} decoding="async"/>
@@ -55,7 +55,7 @@ export function ProjectExplorer({projects,loading,error}) {
         <p role="status">{loading ? 'Loading projects…' : error || (results.length + (results.length===1 ? ' project' : ' projects'))}</p>
         {list ? <Cards projects={results} list/> : results.length > 0 && (
             <div className="grid-gallery">
-                {results.map(p=><ProjectTile key={p._id} project={p} preview/>)}
+                {results.map(p=><ProjectTile key={p._id} project={p}/>)}
             </div>
         )}
         {!loading && !error && !results.length && <div>No matches. <button onClick={()=>{setStatus('');setService('');setQuery('')}}>Clear filters</button></div>}
@@ -136,6 +136,6 @@ export function ProjectGallery({project,id}) {
             {open!==null && <Viewer items={items} initial={open} name={project.projectName} onClose={()=>setOpen(null)}/>}
         </>}
         {related.length>0 && <section className="studio-related"><h2>Explore more projects</h2><Cards projects={related}/></section>}
-        <Link className="studio-enquire" to="/?design=preview#enquiry">Discuss your project ↗</Link>
+        <Link className="studio-enquire" to="/#enquiry">Discuss your project ↗</Link>
     </div>;
 }

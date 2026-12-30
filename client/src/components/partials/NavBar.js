@@ -3,26 +3,13 @@ import { AuthContext } from "../../contexts/AuthContext";
 import Logout from "../authPages/logout";
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
-import { NavLink, Link, useNavigate } from "react-router-dom";
+import { NavLink, Link } from "react-router-dom";
 import './nav.css'
 import homeIcon from '../../images/ave.jpeg'
-import { usePreview } from '../PortfolioPreview'
 
 const NavBar = () => {
-    const suffix = usePreview() ? '?design=preview' : '';
 
     const { user } = useContext(AuthContext)
-    const navigate = useNavigate()
-    const scrollTo = (id) => {
-        const el = document.getElementById(id)
-        if (el) {
-            el.scrollIntoView({ behavior: 'smooth' })
-        } else {
-            navigate('/' + suffix)
-            setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }), 300)
-        }
-    }
-
     return (
         <nav className="navbar" style={{
             position: 'fixed', top: 0, left: 0, right: 0, zIndex: 1000,
@@ -40,7 +27,7 @@ const NavBar = () => {
             <div style={{ display: 'flex', alignItems: 'center', gap: 28 }}>
 
                 {/* Logo */}
-                <Link to={'/' + suffix} style={{ lineHeight: 0, flexShrink: 0, marginRight: 100 }}>
+                <Link to="/" style={{ lineHeight: 0, flexShrink: 0, marginRight: 100 }}>
                     <img
                         src={homeIcon}
                         alt="AVE Logo"
@@ -56,27 +43,26 @@ const NavBar = () => {
                 <NavLink
                     className={({ isActive }) => `nav-link fw-bold${isActive ? ' active' : ''}`}
                     style={{ fontSize: '1.05rem', letterSpacing: '0.05em', color: '#1d1d1f', position: 'relative' }}
-                    to={'/' + suffix}
+                    to="/"
                 >Home</NavLink>
 
                 <NavLink
                     className={({ isActive }) => `nav-link fw-bold${isActive ? ' active' : ''}`}
                     style={{ fontSize: '1.05rem', letterSpacing: '0.05em', color: '#1d1d1f', position: 'relative' }}
-                    to={'/projects' + suffix}
+                    to="/projects"
                 >Projects</NavLink>
 
                 <NavLink
                     className={({ isActive }) => `nav-link fw-bold${isActive ? ' active' : ''}`}
                     style={{ fontSize: '1.05rem', letterSpacing: '0.05em', color: '#1d1d1f', position: 'relative' }}
                     to="/about"
-                    onClick={() => window.scrollTo(0, 0)}
                 >About Us</NavLink>
 
-                <button
+                <Link
                     className="nav-link fw-bold border-0 bg-transparent"
                     style={{ fontSize: '1.05rem', letterSpacing: '0.05em', color: '#1d1d1f', position: 'relative' }}
-                    onClick={() => scrollTo('enquiry')}
-                >Contact</button>
+                    to="/#enquiry"
+                >Contact</Link>
 
                 {/* Admin dropdown */}
                 {user?.isAdmin && (

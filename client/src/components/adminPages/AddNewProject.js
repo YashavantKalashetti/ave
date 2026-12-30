@@ -2,7 +2,7 @@ import { adminAuthHeaders } from '../../utils/adminAuth';
 import React, { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import 'react-quill/dist/quill.snow.css';
+import 'quill/dist/quill.snow.css';
 import MyQuillComponent from './React-Quill';
 import { usePhotoLabels } from './PhotoService';
 import { TourField, embedLink } from '../Tours';

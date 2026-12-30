@@ -152,9 +152,9 @@ const QuoteDashboard = () => {
                             <Link className="btn btn-sm" style={actionBtn} to={`/admin/boq/new?fromQuote=${quote._id}`}>Create BOQ</Link>
                             <Link className="btn btn-sm" style={actionBtn} to={`/admin/quotes/${quote._id}/print`}>Preview</Link>
                             <Link className="btn btn-sm" style={actionBtn} to={`/admin/quotes/${quote._id}/print`}>PDF / Excel / Image</Link>
-                            <button type="button" className="btn btn-sm" style={actionBtn} onClick={() => {
+                            <button type="button" className="btn btn-sm" style={actionBtn} onClick={async () => {
                                 try {
-                                    downloadQuoteExcel(quote);
+                                    await downloadQuoteExcel(quote);
                                     toast.success('Excel downloaded');
                                 } catch (err) {
                                     toast.error(err.message || 'Excel export failed');

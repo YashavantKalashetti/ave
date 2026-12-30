@@ -75,7 +75,7 @@ const VillaQuotePrint = () => {
     const exportQuote = async (kind) => {
         try {
             setExporting(kind);
-            if (kind === 'excel') downloadQuoteExcel(quote, calc);
+            if (kind === 'excel') await downloadQuoteExcel(quote, calc);
             if (kind === 'pdf') await downloadQuotePdf(sheetRef.current, quote);
             if (kind === 'image') await downloadQuoteImage(sheetRef.current, quote);
             toast.success(kind === 'excel' ? 'Excel downloaded' : kind === 'pdf' ? 'PDF downloaded' : 'Image downloaded');

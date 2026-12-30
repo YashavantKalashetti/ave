@@ -113,7 +113,7 @@ export default function Tours({admin=false}) {
         finally {setBusy(false);}
     }
     return <main className="tour-page">
-        <Link to={admin?'/admin/projects':'/projects?design=preview'}>← {admin?'Manage projects':'Our projects'}</Link>
+        <Link to={admin?'/admin/projects':'/projects'}>← {admin?'Manage projects':'Our projects'}</Link>
         <h1>{admin?'Manage standalone tours':'360° walkthroughs'}</h1>
         {admin && <form onSubmit={e=>{e.preventDefault();update(false);}}>
             <fieldset className="tour-edit" disabled={busy}>

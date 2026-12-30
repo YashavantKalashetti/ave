@@ -8,8 +8,8 @@ import { SavedCategory, usePhotoLabels } from './PhotoService';
 import { ProjectTourEditor } from '../Tours';
 import Loader from 'react-js-loader';
 import WovenImageList from '../projectPages/PhotoGrid';
-import ReactQuill from 'react-quill';
-import 'react-quill/dist/quill.snow.css';
+import ReactQuill from 'react-quill-new';
+import 'quill/dist/quill.snow.css';
 
 function StageEditor({ project, onSaved }) {
     const [choices, setChoices] = useState(() => stages.map((_, i) => project.stagePhotos?.[i] || ''));
@@ -69,7 +69,7 @@ const quillModules = {
 
 const quillFormats = [
     'header', 'size', 'bold', 'italic', 'underline', 'strike',
-    'blockquote', 'list', 'bullet', 'link', 'color', 'background', 'align',
+    'blockquote', 'list', 'link', 'color', 'background', 'align',
 ];
 
 function FileUpload() {

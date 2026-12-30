@@ -238,10 +238,10 @@ const InteriorBuilder = () => {
         }
     };
 
-    const exportQuote = (kind) => {
+    const exportQuote = async (kind) => {
         if (kind === 'excel') {
             try {
-                downloadInteriorExcel({ ...form, quoteNumber, grandTotal: calc.grandTotal });
+                await downloadInteriorExcel({ ...form, quoteNumber, grandTotal: calc.grandTotal });
                 toast.success('Excel downloaded');
             } catch (err) {
                 toast.error(err.message || 'Excel export failed');

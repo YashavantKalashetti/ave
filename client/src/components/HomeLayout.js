@@ -1,3 +1,4 @@
+import PageScroll from './PageScroll';
 import NavBar from "./partials/NavBar";
 import { Outlet } from "react-router-dom";
 import Footer from "./partials/Footer";
@@ -8,6 +9,7 @@ const HomeLayout = () => {
         <div className="root-layout" style={{width:"100%"}}>
             <div className="main-layout">
                 <NavBar/>
+                <PageScroll/>
                     <Outlet/>
                 <Footer/>
             </div>

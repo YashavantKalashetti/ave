@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useState, useRef, useEffect, useCallback } from 'react';
 
 const GOLD = '#c8a96e';
@@ -194,7 +195,13 @@ const HowItWorks = () => {
     useEffect(() => {
         if (activeStep < 0) return;
         const node = circleRefs.current[activeStep]?.closest('.journey-timeline-item');
-        node?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        const viewport = trackRef.current?.parentElement;
+        if (!node || !viewport || viewport.scrollWidth <= viewport.clientWidth) return;
+        const offset = node.getBoundingClientRect().left - viewport.getBoundingClientRect().left;
+        viewport.scrollTo({
+            left: viewport.scrollLeft + offset + (node.offsetWidth - viewport.clientWidth) / 2,
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+        });
     }, [activeStep]);
 
     const handleStepClick = (index) => {
@@ -616,8 +623,8 @@ const HowItWorks = () => {
             </div>
 
             <div style={{ textAlign: 'center', marginTop: 40 }}>
-                <a
-                    href="#enquiry"
+                <Link
+                    to="/#enquiry"
                     style={{
                         display: 'inline-block',
                         background: GOLD,
@@ -641,7 +648,7 @@ const HowItWorks = () => {
                     }}
                 >
                     GET FREE CONSULTATION
-                </a>
+                </Link>
             </div>
         </section>
     );

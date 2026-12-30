@@ -459,9 +459,9 @@ const VillaQuoteGenerator = () => {
                     <button type="button" className="btn btn-sm btn-outline-light" disabled={saving} onClick={() => handleSave(false)}>
                         {saving ? 'Saving…' : 'Save'}
                     </button>
-                    <button type="button" className="btn btn-sm btn-outline-light" disabled={saving} onClick={() => {
+                    <button type="button" className="btn btn-sm btn-outline-light" disabled={saving} onClick={async () => {
                         try {
-                            downloadQuoteExcel({ ...form, quoteNumber }, calc);
+                            await downloadQuoteExcel({ ...form, quoteNumber }, calc);
                             toast.success('Excel downloaded');
                         } catch (err) {
                             toast.error(err.message || 'Excel export failed');

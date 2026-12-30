@@ -4,7 +4,6 @@ import { AuthContext } from '../../contexts/AuthContext';
 import Project from './Project';
 import { galleryNotes } from './galleryData';
 
-jest.mock('../PortfolioPreview',()=>({...jest.requireActual('../PortfolioPreview'),usePreview:()=>true}));
 jest.mock('./PhotoGrid',()=>()=>null);
 jest.mock('../partials/Loader',()=>()=>null);
 
@@ -24,6 +23,7 @@ test('switching projects replaces the description and day/night comparison', asy
         expect(screen.getAllByText('Day and night')).toHaveLength(1);
         fireEvent.click(await screen.findByText('House 1'));
         await screen.findByText('Description 1');
+        await screen.findByText('House 0');
         expect(screen.queryByText('Description 0')).toBeNull();
         expect(screen.getAllByText('Day and night')).toHaveLength(1);
         expect(screen.getAllByRole('slider')).toHaveLength(1);

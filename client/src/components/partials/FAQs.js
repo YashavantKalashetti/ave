@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import React, { useState } from "react";
 
 const FaqsSection = () => {
@@ -45,7 +46,7 @@ const FaqsSection = () => {
         <div style={{display: "flex", justifyContent: "center"}}> <h1 style={{padding: "10px", borderBottom:"2px solid #c8a96e", color: '#1d1d1f', margin: 0}}>Frequently Asked Questions</h1> </div>
         <h5 style={{ color: '#6e6e73', maxWidth: '42rem', margin: '10px auto 0' }} className="text-lg">
           Answered all frequently asked questions. Still confused? Feel free to
-         <b> <a href="#enquiry" style={{textDecoration:"none", color: '#c8a96e'}}> contact us</a></b>.
+         <b> <Link to="/#enquiry" style={{textDecoration:"none", color: '#c8a96e'}}> contact us</Link></b>.
         </h5>
 
       </div>

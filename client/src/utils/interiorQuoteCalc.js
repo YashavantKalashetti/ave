@@ -1,4 +1,4 @@
-import * as XLSX from 'xlsx';
+import { sheet, downloadWorkbook } from './workbook';
 import { quoteFileName } from './villaQuoteExport';
 
 export const GOLD = '#C9A227';
@@ -294,7 +294,7 @@ export const downloadInteriorExcel = (quote = {}) => {
         ['', '', '', '', '', '', `GST ${calc.gstPercent}%`, calc.gstAmount],
         ['', '', '', '', '', '', 'Grand Total', calc.grandTotal],
     ];
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Interior BOQ');
-    XLSX.writeFile(wb, quoteFileName(quote, 'xlsx'));
+    const sheets = [];
+    sheets.push(sheet('Interior BOQ', rows));
+    return downloadWorkbook(sheets, quoteFileName(quote, 'xlsx'));
 };

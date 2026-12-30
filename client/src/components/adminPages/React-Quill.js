@@ -1,6 +1,6 @@
-import ReactQuill from 'react-quill';
+import ReactQuill from 'react-quill-new';
 import React, { useRef } from 'react';
-import 'react-quill/dist/quill.snow.css'; // import styles
+import 'quill/dist/quill.snow.css'; // import styles
 
 class MyQuillComponent extends React.Component {
   constructor(props) {
@@ -58,7 +58,7 @@ MyQuillComponent.modules = {
 MyQuillComponent.formats = [
   'header', 'font', 'size',
   'bold', 'italic', 'underline', 'strike', 'blockquote',
-  'list', 'bullet', 'indent',
+  'list', 'indent',
   'link', 'image', 'video',
   'color', 'background', 'align', 'direction',
   'code-block', 'script'

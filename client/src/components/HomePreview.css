@@ -11,20 +11,7 @@
 .ave-project-details:hover { color: #201d19; background: white; }
 .ave-scope { margin-top: 16px; line-height: 1.7; color: #ece3d6; text-wrap: balance; }
 .ave-scope b { margin-inline: 4px; color: #dfbf8c; }
-.ave-compare {
-  position: fixed;
-  left: 12px;
-  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-  z-index: 999;
-  background: #191714;
-  color: white;
-  padding: 8px 14px;
-  border: 1px solid #bda481;
-  border-radius: 24px;
-  font-size: 13px;
-  text-decoration: none;
-}
-.ave-compare:hover { color: #edcf9c; }
+
 .ave-intro {
   background: #201d19;
   color: #fcf8f1;

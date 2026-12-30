@@ -52,10 +52,10 @@ export default function PreviewFooter() {
                 <p className="ave-end-tagline">LISTEN BETTER. PLAN BETTER. BUILD BETTER.</p>
                 <nav aria-label="Footer">
                     <Link to="/about">About Us</Link>
-                    <Link to="/projects?design=preview">Projects</Link>
+                    <Link to="/projects">Projects</Link>
                     <Link to="/tours">360° tours</Link>
                     <Link to="/careers">Careers</Link>
-                    <Link to="/?design=preview#enquiry">Contact</Link>
+                    <Link to="/#enquiry">Contact</Link>
                 </nav>
                 <div className="ave-end-social">
                     <a href={CONTACT_SOCIAL.instagram} aria-label="Instagram"><Instagram/></a>

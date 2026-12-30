@@ -4,10 +4,6 @@ import './PortfolioPreview.css';
 import { TourViewer, sampleTour } from './Tours';
 import { filename, galleryNotes, responsiveImage } from './projectPages/galleryData';
 
-export function usePreview() {
-    const { search } = useLocation();
-    return process.env.NODE_ENV === 'production' || (process.env.NODE_ENV === 'development' && new URLSearchParams(search).get('design') !== 'original');
-}
 
 // Editorial preview based on the current galleries. Never infer renovation from a finished photo.
 const tours = {

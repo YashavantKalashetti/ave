@@ -3,9 +3,8 @@ import { Link, useParams } from "react-router-dom";
 import Loading from "../partials/Loader";
 import DOMPurify from 'dompurify';
 // import QuiltedImageList from "./PhotoGrid";
-import WovenImageList from "./PhotoGrid";
 import { AuthContext } from "../../contexts/AuthContext";
-import { CaseStudy, usePreview } from '../PortfolioPreview';
+import { CaseStudy } from '../PortfolioPreview';
 import { ProjectGallery } from './ProjectExplorer';
 
 function youtubeEmbed(value) {
@@ -63,7 +62,6 @@ const Project = () => {
     const { user } = useContext(AuthContext)
 
     const { id } = useParams();
-    const preview = usePreview();
     
     const [project, setState] = useState({
         projectName: '',
@@ -142,7 +140,7 @@ const Project = () => {
         return(
             <div className="container mt-5">
                 <Link
-                    to={preview ? "/projects?design=preview" : "/projects"}
+                    to="/projects"
                     style={{
                         display: 'inline-flex', alignItems: 'center', gap: 8,
                         color: '#c8a96e', textDecoration: 'none',
@@ -188,9 +186,6 @@ const Project = () => {
                 }
             </div>
 
-            {!preview && <div className="dflex-jac" style={{color:"black"}}>
-                <div className="gradient" style={{margin: "20px 0px",padding:'5px',borderBottom:"4.5px solid rgb(252, 81, 81)"}}> {project.projectName} </div>
-            </div>}
 
             {project.videoURL && (
                 <div className="dflex-jac" style={{ margin: '30px 0px' }}>
@@ -246,35 +241,13 @@ const Project = () => {
                 </div>
             )}
 
-            {preview ? <CaseStudy key={`story-${id}`} project={project} id={id}/> : <>
-            <div className="dflex-jac" style={{flexDirection:"column"}} >
-                <h3 style={{margin: "10px 0px 0px 0px",padding:'5px', color:"orange"}}> Site Details </h3>
 
-                <div>
-                    <p><b>Dimensions:</b> {project.dimensions}</p>
-                    <p><b>Duration:</b> {project.duration} Months</p>
-                    <p><b>Location:</b> {project.location}</p>
-                </div>
-            </div>
-
-            <div className="dflex-jac" style={{ padding: "15px 10px",margin:"30px 3vw", flexDirection: "column", overflow: "auto" }}>
-                <h2 style={{ color: "orange" }}>More Info on {project.projectName}</h2>
-                {/* {project.description} */}
-                <div
-                    style={{width:"100%", border:"1px solid black", padding:"20px"}}
-                    dangerouslySetInnerHTML={{ __html: project.description }}
-                />
-                </div>
-
-
-            </>}
-            {preview ? <ProjectGallery key={`gallery-${id}`} project={project} id={id}/> : <div className="dflex-jac mt-5">
-                <WovenImageList images={project.images} />
-            </div>}
+            <CaseStudy key={`story-${id}`} project={project} id={id}/>
+            <ProjectGallery key={`gallery-${id}`} project={project} id={id}/>
 
             <div style={{ display: 'flex', justifyContent: 'center', padding: '40px 20px 56px' }}>
                 <Link
-                    to={preview ? "/projects?design=preview" : "/projects"}
+                    to="/projects"
                     style={{
                         display: 'inline-flex', alignItems: 'center', gap: 10,
                         background: '#1d1d1f', color: '#fff',

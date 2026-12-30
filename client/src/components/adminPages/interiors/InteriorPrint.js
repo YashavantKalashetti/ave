@@ -46,7 +46,7 @@ const InteriorPrint = () => {
     const exportQuote = async (kind) => {
         try {
             setExporting(kind);
-            if (kind === 'excel') downloadInteriorExcel(quote);
+            if (kind === 'excel') await downloadInteriorExcel(quote);
             if (kind === 'pdf') await downloadQuotePdf(sheetRef.current, quote);
             if (kind === 'image') await downloadQuoteImage(sheetRef.current, quote);
             toast.success(kind === 'excel' ? 'Excel downloaded' : kind === 'pdf' ? 'PDF downloaded' : 'Image downloaded');

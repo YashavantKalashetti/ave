@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 export default function ProjectTile({project, preview}) {
     return (
         <div className="grid-item">
-        <Link to={`/projects/${project._id}${preview ? '?design=preview' : ''}`} style={{ textDecoration: 'none' }}>
+        <Link to={`/projects/${project._id}`} style={{ textDecoration: 'none' }}>
             <div className="project-card">
                 <div className="image-box">
                     <img src={project.mainPicture} alt={project.name} />

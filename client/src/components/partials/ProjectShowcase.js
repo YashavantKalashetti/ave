@@ -46,7 +46,7 @@ const IntroContent = () => (
 );
 
 /* ── Project text ───────────────────────────────────────────────── */
-const ProjectContent = ({ project, preview }) => {
+const ProjectContent = ({ project }) => {
     if (!project) return null;
     return (
         <div className="showcase-details" style={{
@@ -92,8 +92,8 @@ const ProjectContent = ({ project, preview }) => {
 
             {/* Social links */}
             <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-                {preview && project._id && (
-                    <a className="ave-project-details" href={`/projects/${project._id}?design=preview`}>View project ↗</a>
+                {project._id && (
+                    <a className="ave-project-details" href={`/projects/${project._id}`}>View project ↗</a>
                 )}
                 {project.instagramURL && (
                     <a
@@ -152,7 +152,7 @@ const ProjectContent = ({ project, preview }) => {
 
 /* ═══════════════════════════════════════════════════════════════════ */
 
-const ProjectShowcase = ({ preview = false }) => {
+const ProjectShowcase = () => {
     const [projects, setProjects] = useState([]);
     /* Keep the introduction visible independently of the project feed. */
     useEffect(() => {
@@ -667,7 +667,7 @@ const ProjectShowcase = ({ preview = false }) => {
                 }}>
                     {isIntro
                         ? <IntroContent />
-                        : <ProjectContent project={projects[projectIndex]} preview={preview} />}
+                        : <ProjectContent project={projects[projectIndex]} />}
                 </div>
 
                 {/* ══ COUNTER ══════════════════════════════════════════ */}

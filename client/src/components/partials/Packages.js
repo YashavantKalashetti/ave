@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useState, useRef, useLayoutEffect, useEffect } from 'react';
 import { PACKAGE_LIST as packages, CATEGORY_ROWS as categoryRows, CATEGORY_ICONS, CATEGORY_KEYS as categoryKeys } from '../../data/packageCatalog';
 
@@ -147,13 +148,13 @@ const Packages = () => {
                             <p style={{ color: 'rgba(255,255,255,0.85)', fontSize: '0.82rem', margin: '8px 0 16px', minHeight: 40, lineHeight: 1.5 }}>
                                 {pkg.tagline}
                             </p>
-                            <a href="#enquiry" style={{
+                            <Link to="/#enquiry" style={{
                                 display: 'inline-block', background: '#fff', color: pkg.color,
                                 fontWeight: 800, fontSize: '0.82rem', letterSpacing: '0.08em',
                                 padding: '10px 24px', borderRadius: 6, textDecoration: 'none',
                             }}>
                                 GET A QUOTE →
-                            </a>
+                            </Link>
                         </div>
 
                         <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>

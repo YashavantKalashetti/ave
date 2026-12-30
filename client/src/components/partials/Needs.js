@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import planningPicture  from "../../images/planning and design.jpeg";
 import constructionPicture from "../../images/construction.jpeg";
@@ -75,17 +76,16 @@ const Needs = () => {
                             <p style={{ margin: 0, color: '#d1d5db', fontSize: '0.76rem', lineHeight: 1.6, textAlign: 'center', padding: '0 30px' }}>
                                 {desc}
                             </p>
-                            <button
-                                onClick={() => document.getElementById('enquiry')?.scrollIntoView({ behavior: 'smooth' })}
+                            <Link to="/#enquiry"
                                 style={{
-                                    background: '#f5f5f7', color: NAVY, border: 'none',
+                                    textDecoration:'none', background: '#f5f5f7', color: NAVY, border: 'none',
                                     borderRadius: 4, padding: '8px 20px',
                                     fontWeight: 700, fontSize: '0.75rem',
                                     letterSpacing: '0.08em', cursor: 'pointer',
                                 }}
                             >
                                 GET DETAILS
-                            </button>
+                            </Link>
                         </div>
 
                     </div>
