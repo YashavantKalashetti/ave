@@ -79,6 +79,17 @@ function StagePhotos({ project }) {
     </>;
 }
 
+export function ProjectHeader({project,id}) {
+    const tour = tours[id];
+    const services = servicesFor({...project,_id:id}).join(' · ');
+    return <header className="pf-story pf-project-header">
+        <span className="pf-label">Case study · {tour?.[0] || 'Project'}</span>
+        <h1>{project.projectName}</h1>
+        <dl>{[['Location',project.location],['Plot dimensions',project.dimensions],['Duration',project.duration+' months'],['Services',services]].filter(([,value])=>value).map(([key,value])=>
+            <div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl>
+    </header>;
+}
+
 export function CaseStudy({project,id}) {
     const sample = new URLSearchParams(useLocation().search).get('sample')==='1' && sampleTour;
     const tour = tours[id];
@@ -87,13 +98,7 @@ export function CaseStudy({project,id}) {
     const custom = project.comparison;
     const available = [project.mainPicture,...project.images];
     const curated = custom === undefined && pair?.every(Boolean);
-    const services = servicesFor({...project,_id:id}).join(' · ');
-    return <section className="pf-story">
-        <span className="pf-label">Case study · {tour?.[0] || 'Project'}</span>
-        <h2>{project.projectName}</h2>
-        <dl>{[['Location',project.location],['Plot dimensions',project.dimensions],['Duration',project.duration+' months'],['Services',services]].filter(([,value])=>value).map(([key,value])=>
-            <div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl>
-        <div className="pf-description" dangerouslySetInnerHTML={{__html:project.description}}/>
+    return <section className="pf-story pf-media">
         {custom && available.includes(custom.left) && available.includes(custom.right) &&
             <Comparison before={secure(custom.left)} after={secure(custom.right)} a={custom.leftLabel} b={custom.rightLabel} heading={custom.title}/>}
         {curated && <Comparison before={secure(pair[0])} after={secure(pair[1])} a={a} b={b}/>}

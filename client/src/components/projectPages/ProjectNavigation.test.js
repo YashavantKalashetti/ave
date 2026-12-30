@@ -23,7 +23,10 @@ test('switching projects replaces the description and day/night comparison', asy
         render(<AuthContext.Provider value={{user:null}}><MemoryRouter initialEntries={['/projects/'+projects[0]._id]}>
             <Routes><Route path="/projects/:id" element={<Project/>}/></Routes>
         </MemoryRouter></AuthContext.Provider>);
-        await screen.findByText('Description 0');
+        const description = await screen.findByText('Description 0');
+        const gallery = screen.getByText('Project gallery');
+        expect(screen.getByRole('heading',{name:'House 0'}).compareDocumentPosition(gallery) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(gallery.compareDocumentPosition(description) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
         expect(screen.getByTitle('Instagram project video')).toBeTruthy();
         expect(screen.queryByText(/(watch|view) on instagram/i)).toBeNull();
         expect(screen.getAllByText('Day and night')).toHaveLength(1);

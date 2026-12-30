@@ -24,7 +24,7 @@ test('service filters can overlap', () => {
     expect(servicesFor({description:'Construction and interior renovation'})).toEqual(['Construction','Interiors']);
 });
 
-test('description precedes comparison without a separate cover and incomplete pairs stay hidden', () => {
+test('comparison omits description and cover and hides incomplete pairs', () => {
     const id = '6a91aa526aa86b9e8beaa092';
     const pair = galleryNotes[id].pair;
     const renderStory = images => <MemoryRouter><CaseStudy id={id} project={{mainPicture:'cover.jpg',images,description:'Home'}}/></MemoryRouter>;
@@ -34,7 +34,8 @@ test('description precedes comparison without a separate cover and incomplete pa
     expect(screen.queryByRole('slider')).toBeNull();
     rerender(renderStory(pair));
     expect(containerHasCover()).toBe(false);
-    expect(screen.getByText('Home').compareDocumentPosition(screen.getByText('Day and night')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.queryByText('Home')).toBeNull();
+    expect(screen.getByText('Day and night')).toBeTruthy();
     fireEvent.error(screen.getByAltText('Night'));
     expect(screen.queryByRole('slider')).toBeNull();
 });

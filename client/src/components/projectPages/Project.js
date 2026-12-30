@@ -5,7 +5,7 @@ import Loading from "../partials/Loader";
 import DOMPurify from 'dompurify';
 // import QuiltedImageList from "./PhotoGrid";
 import { AuthContext } from "../../contexts/AuthContext";
-import { CaseStudy } from '../PortfolioPreview';
+import { CaseStudy, ProjectHeader } from '../PortfolioPreview';
 import { ProjectGallery } from './ProjectExplorer';
 
 function youtubeEmbed(value) {
@@ -166,7 +166,7 @@ const Project = () => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                padding: '16px 24px 4px',
+                padding: '96px 24px 4px',
                 flexWrap: 'wrap',
                 gap: 12,
             }}>
@@ -192,6 +192,7 @@ const Project = () => {
             </div>
 
 
+            <ProjectHeader project={project} id={id}/>
             {project.videoURL && (
                 <div className="dflex-jac" style={{ margin: '30px 0px' }}>
                     {project.videoType === 'instagram' ? (
