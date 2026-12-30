@@ -41,6 +41,39 @@ His leadership is driven by client satisfaction, professional excellence and bui
       }
     ];
   
+function MemberCard({admin,children}) {
+    const [open,setOpen]=useState(false)
+    const [hover,setHover]=useState(false)
+    const available=Boolean(admin.instagramURL || admin.email || admin.linkedinURL)
+    const flipped=available && (open || hover)
+    const label=(flipped?'Show photo of ':'Show contact details for ')+admin.fullName
+    const toggle=()=>{
+        setHover(false)
+        setOpen(!flipped)
+    }
+    return <div className="card--container team-flip"
+        onPointerLeave={()=>setHover(false)}
+        onKeyDown={event=>{if(event.key==='Escape'){setOpen(false);setHover(false)}}}>
+        {available && <button type="button" className="team-flip-button" title={label}
+            aria-label={label} aria-expanded={flipped} onClick={toggle}>
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M3 11a9 9 0 0 1 15-5l3 3m0-6v6h-6M21 13a9 9 0 0 1-15 5l-3-3m0 6v-6h6"/>
+            </svg>
+        </button>}
+        <div className="card" data-flipped={flipped}
+            onPointerEnter={e=>{if(e.pointerType==='mouse' && !open)setHover(true)}}
+            onClick={e=>{if(available && !e.target.closest('a'))toggle()}}>
+            <div className="card__side front-side" aria-hidden={flipped}>
+                <img className="member--image" src={admin.profileImageURL} alt={admin.fullName}/>
+            </div>
+            <div className="card__side card__side--back" aria-hidden={!flipped} inert={flipped?undefined:''}>
+                {children}
+            </div>
+        </div>
+    </div>
+}
+
     const Members = ({ allAdmins, canEdit, onSave, onRemove }) => {
       if (!Array.isArray(allAdmins)) {
         return <h1>No members exist</h1>; 
@@ -53,15 +86,7 @@ His leadership is driven by client satisfaction, professional excellence and bui
               <div className="col-md-4 mt-3">
                 <div className="container mt-2 mb-2" style={{ display: 'flex', flexDirection: 'column', padding: '5px' }}>
                   <div className="container m-2">
-                    <div className="card--container">
-
-                      <div className="card">
-
-                        <div className="card__side front-side " >
-                            <img className="member--image" src={admin.profileImageURL} alt={admin.fullName} />
-                        </div>
-  
-                        <div className="card__side card__side--back">
+                    <MemberCard admin={admin}>
                           <div id="zoom" style={{ backdropFilter: 'blur(100px)', padding: '2vw', borderRadius: '15px' }}>
                             {admin.instagramURL.length !== 0 && (
                               <a href={admin.instagramURL} target="_blank" rel="noopener noreferrer">
@@ -80,9 +105,7 @@ His leadership is driven by client satisfaction, professional excellence and bui
                             )}
                             
                           </div>
-                        </div>
-                      </div>
-                    </div>
+                    </MemberCard>
                   </div>
                 </div>
               </div>

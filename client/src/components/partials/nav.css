@@ -355,3 +355,20 @@ body.showcase-active .navbar {
   transition: opacity 0.4s ease;
 }
 
+
+.team-flip {position:relative;width:clamp(30px,70vw,320px);max-width:100%}
+.team-flip .card {width:100%;transform:rotateY(0)}
+.team-flip .card[data-flipped="true"] {transform:rotateY(180deg)}
+.team-flip .member--image {height:100%}
+.team-flip-button {
+  position:absolute;right:16px;bottom:16px;z-index:2;
+  display:grid;place-items:center;width:40px;height:40px;
+  padding:0;border:1px solid #d6b272;border-radius:50%;
+  background:#201c18eb;color:#f4ce8c;box-shadow:0 2px 8px #0003;
+}
+.team-flip-button:focus-visible {outline:3px solid #b18436;outline-offset:3px}
+.team-flip-button svg {transition:transform .35s ease}
+.team-flip-button[aria-expanded=true] svg {transform:rotate(180deg)}
+@media (prefers-reduced-motion:reduce) {
+  .team-flip .card,.team-flip-button svg {transition:none}
+}
