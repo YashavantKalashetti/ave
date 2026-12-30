@@ -31,7 +31,6 @@ export default function Careers() {
             <label>Email address<input type="email" name="email" autoComplete="email" required maxLength={254}/></label>
             <label>Résumé link<input type="url" name="resumeUrl" maxLength={2048} placeholder="https://drive.google.com/…" aria-describedby="resume-help" required/></label>
             <small id="resume-help">Paste a view-only file link from Google Drive, Google Docs, OneDrive or Dropbox. Check that it opens without requesting access.</small>
-            <small>AVE stores your details for recruitment. Only admins can see your application here. Your sharing settings control who can open the link. One application per email address.</small>
             {error && <p role="alert">{error}</p>}
             <button disabled={busy}>{busy ? 'Submitting…' : 'Submit application'}</button>
         </form>}

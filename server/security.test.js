@@ -206,7 +206,7 @@ test('careers validates links, normalizes emails and restricts profiles and bina
         rawUrl:'https://example.test'+path+suffix, path:path+suffix, httpMethod:body?'POST':'GET',
         headers,body:body?.toString('base64'),isBase64Encoded:!!body
     },{})
-    const link='https://drive.google.com/file/d/example/view'
+    const link='https://drive.google.com/file/d/example/view?usp=drive_link'
     const submit=(email,resumeUrl)=>invoke('',{'content-type':'application/json'},Buffer.from(JSON.stringify({name:'Alex',email,resumeUrl})))
     for (const url of ['invalid','http://localhost/private','https://drive.google.com.example.org/file/d/example','https://user@drive.google.com/file/d/example','javascript:void(0)']) {
         assert.equal((await submit('alex@example.org',url)).statusCode,400)
