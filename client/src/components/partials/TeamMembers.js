@@ -41,7 +41,7 @@ His leadership is driven by client satisfaction, professional excellence and bui
       }
     ];
   
-function MemberCard({admin,children}) {
+function MemberCard({admin,children,fold}) {
     const [open,setOpen]=useState(false)
     const [hover,setHover]=useState(false)
     const available=Boolean(admin.instagramURL || admin.email || admin.linkedinURL)
@@ -54,12 +54,12 @@ function MemberCard({admin,children}) {
     return <div className="card--container team-flip"
         onPointerLeave={()=>setHover(false)}
         onKeyDown={event=>{if(event.key==='Escape'){setOpen(false);setHover(false)}}}>
-        {available && <button type="button" className="team-flip-button" title={label}
+        {available && <button type="button" className={fold ? "team-flip-button team-fold" : "team-flip-button team-tab"} title={label}
             aria-label={label} aria-expanded={flipped} onClick={toggle}>
-            <svg width="30" height="46" viewBox="0 0 30 46" fill="none" stroke="currentColor"
-                strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M5 42a19 19 0 0 0 0-38M11 1.5 4 4l5 6"/>
-            </svg>
+            {!fold && <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M9 5l7 7-7 7"/>
+            </svg>}
         </button>}
         <div className="card" data-flipped={flipped}
             onPointerEnter={e=>{if(e.pointerType==='mouse' && !open)setHover(true)}}
@@ -86,7 +86,7 @@ function MemberCard({admin,children}) {
               <div className="col-md-4 mt-3">
                 <div className="container mt-2 mb-2" style={{ display: 'flex', flexDirection: 'column', padding: '5px' }}>
                   <div className="container m-2">
-                    <MemberCard admin={admin}>
+                    <MemberCard admin={admin} fold={index%2===0}>
                           <div id="zoom" style={{ backdropFilter: 'blur(100px)', padding: '2vw', borderRadius: '15px' }}>
                             {admin.instagramURL.length !== 0 && (
                               <a href={admin.instagramURL} target="_blank" rel="noopener noreferrer">
