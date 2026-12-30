@@ -360,27 +360,13 @@ body.showcase-active .navbar {
 .team-flip .card {width:100%;transform:rotateY(0)}
 .team-flip .card[data-flipped="true"] {transform:rotateY(180deg)}
 .team-flip .member--image {height:100%}
+.team-flip {display:flex;flex-direction:column}
 .team-flip-button {
-  position:absolute;z-index:2;display:grid;place-items:center;width:44px;height:44px;
-  padding:0;border:0;background:transparent;color:white;cursor:pointer;
+  order:1;align-self:center;padding:6px 14px 10px;border:0;background:transparent;
+  color:#916622;font-size:14px;font-weight:500;font-style:italic;cursor:pointer;
 }
-.team-tilt-control {inset:0;width:100%;height:100%;pointer-events:none}
-@media (prefers-reduced-motion:no-preference) {
-  .team-tilt-once {animation:team-photo-hint 1.3s ease-in-out .25s}
-  @keyframes team-photo-hint {
-    0%,100% {transform:perspective(850px) rotateY(0)}
-    40% {transform:perspective(850px) rotateY(-16deg)}
-    75% {transform:perspective(850px) rotateY(4deg)}
-  }
-}
-.team-tab {right:-11px;top:50%;transform:translateY(-50%)}
-.team-tab::before {
-  content:"";position:absolute;right:0;width:25px;height:50px;border-radius:0 25px 25px 0;
-  background:#bb904c;box-shadow:2px 1px 5px #0002;
-}
-.team-tab svg {position:relative;margin-left:15px;transition:transform .35s ease}
-.team-tab[aria-expanded=true] svg {transform:scaleX(-1)}
+.team-flip-button:hover {text-decoration:underline;text-underline-offset:3px}
 .team-flip-button:focus-visible {outline:3px solid #b18436;outline-offset:3px}
 @media (prefers-reduced-motion:reduce) {
-  .team-flip .card,.team-flip-button svg {transition:none}
+  .team-flip .card {transition:none}
 }
