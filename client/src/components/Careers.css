@@ -3,7 +3,7 @@
 .ave-career h1 {font-size:clamp(2rem,5vw,3.4rem); letter-spacing:-.04em; margin-bottom:24px}
 .ave-career form {display:grid; gap:22px}
 .ave-career label {display:grid; gap:8px; font-weight:600; min-width:0}
-.ave-career input {width:100%; min-width:0; font-size:16px; font-weight:400; background:white; border:1px solid #bcb7ae; border-radius:6px; padding:12px}
+.ave-career input {box-sizing:border-box; height:auto; min-height:48px; line-height:1.5; width:100%; min-width:0; font-size:16px; font-weight:400; background:white; border:1px solid #bcb7ae; border-radius:6px; padding:12px}
 .ave-career input:focus-visible {outline:2px solid #986d30}
 .ave-career button {background:#262420; color:white; font-weight:600; border:0; border-radius:6px; padding:14px 20px}
 .ave-career button:disabled {opacity:.55}

@@ -44,16 +44,21 @@ router.patch('/photo-service/:id', adminAuthentication, async (req,res) => {
 
 const { notifyAdmins, buildClientReply } = require('../services/enquiryNotifications')
 
-router.post('/quotation',async (req,res)=>{
-    const { name, email, mobileNo, location, dimensions, requirements } = req.body
+router.post('/quotation',require('../middlewares/rateLimit').enquiries,async (req,res)=>{
+    const { name, email, mobileNo, location, dimensions, requirements } = req.body || {}
 
+    if (![name,location,dimensions,requirements].every(v=>typeof v==='string' && v.trim()) ||
+        !/^\+?[0-9 ()-]+$/.test(mobileNo || '') || !/^\d{7,15}$/.test(mobileNo.replace(/\D/g,''))) {
+        return res.status(400).json({error:'Complete all fields and enter a valid phone number.'})
+    }
     if(typeof email !== "string" || !isEmail(email.trim())){
         return res.status(400).json({error : "Enter a valid Email"})
     }
 
     try {
         const quotation = await Quotation.create({
-            name, email: email.trim(), mobileNo, location, dimensions, requirements,
+            name:name.trim(), email:email.trim(), mobileNo:mobileNo.replace(/\D/g,''), location:location.trim(),
+            dimensions:dimensions.trim(), requirements:requirements.trim(),
         })
 
         await notifyAdmins(quotation).catch(err => console.error('Admin notification failed', quotation.id, err.code || err.name))

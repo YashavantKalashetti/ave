@@ -8,12 +8,11 @@ export default function Careers() {
 
     async function submit(event) {
         event.preventDefault()
-        const data = new FormData(event.currentTarget)
-        if (data.get('resume').size > 2 * 1024 * 1024) return setError('Choose a PDF up to 2 MB.')
+        const data = Object.fromEntries(new FormData(event.currentTarget))
         setBusy(true)
         setError('')
         try {
-            const response = await fetch('/api/careers', {method:'POST', body:data})
+            const response = await fetch('/api/careers', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)})
             const result = await response.json()
             if (response.ok && result.ok) setSent(true)
             else setError(result.error || 'Unable to submit. Please try again.')
@@ -30,8 +29,9 @@ export default function Careers() {
             <p>Share your résumé for construction and interior design opportunities. Our team will contact you if a role matches your profile.</p>
             <label>Full name<input name="name" autoComplete="name" required maxLength={100} pattern=".*\S.*"/></label>
             <label>Email address<input type="email" name="email" autoComplete="email" required maxLength={254}/></label>
-            <label>Résumé (PDF, up to 2 MB)<input type="file" name="resume" accept=".pdf,application/pdf" required/></label>
-            <small>AVE stores your details for recruitment. Only admins can access submissions. One application per email address.</small>
+            <label>Résumé link<input type="url" name="resumeUrl" maxLength={2048} placeholder="https://drive.google.com/…" aria-describedby="resume-help" required/></label>
+            <small id="resume-help">Paste a view-only file link from Google Drive, Google Docs, OneDrive or Dropbox. Check that it opens without requesting access.</small>
+            <small>AVE stores your details for recruitment. Only admins can see your application here. Your sharing settings control who can open the link. One application per email address.</small>
             {error && <p role="alert">{error}</p>}
             <button disabled={busy}>{busy ? 'Submitting…' : 'Submit application'}</button>
         </form>}
@@ -65,7 +65,8 @@ export function CareerApplications() {
         {data?.applications.map(item=><article key={item._id}>
             <div><strong>{item.name}</strong><br/>{item.email}</div>
             <time dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleDateString('en-IN',{dateStyle:'medium'})}</time>
-            <a href={'/api/careers/'+item._id+'/resume'} download>Download résumé</a>
+            {item.resumeUrl ? <a href={item.resumeUrl} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">View résumé ↗</a>
+                : <a href={'/api/careers/'+item._id+'/resume'} download>Download résumé</a>}
         </article>)}
         {(page > 1 || data?.more) && <div className="career-pages">
             <button disabled={page===1} onClick={()=>setPage(page-1)}>Previous</button>

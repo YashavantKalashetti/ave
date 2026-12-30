@@ -190,7 +190,7 @@ test('Netlify adapter sets and reads a secure cookie without disclosing the JWT'
     assert.equal((await request('logout','POST',{cookie,'x-csrf-token':data.csrf},'{}')).statusCode,204)
 })
 
-test('careers validates uploads, normalizes emails and restricts profiles and binary downloads', async t=>{
+test('careers validates links, normalizes emails and restricts profiles and binary downloads', async t=>{
     const Application = require('./models/careerApplication')
     assert.ok(Application.schema.indexes().some(([fields,options])=>fields.email && options.unique))
     t.mock.method(mongoose,'connect',async()=>{})
@@ -206,23 +206,20 @@ test('careers validates uploads, normalizes emails and restricts profiles and bi
         rawUrl:'https://example.test'+path+suffix, path:path+suffix, httpMethod:body?'POST':'GET',
         headers,body:body?.toString('base64'),isBase64Encoded:!!body
     },{})
-    const submit=async(email,pdf)=>{
-        const form=new FormData()
-        form.set('email',email)
-        form.set('name','Alex')
-        form.set('resume',new Blob([pdf],{type:'application/pdf'}),'resume.pdf')
-        const request=new Request('https://example.test',{method:'POST',body:form})
-        const buffer=Buffer.from(await request.arrayBuffer())
-        return invoke('',{'content-type':request.headers.get('content-type'),'content-length':String(buffer.length)},buffer)
+    const link='https://drive.google.com/file/d/example/view'
+    const submit=(email,resumeUrl)=>invoke('',{'content-type':'application/json'},Buffer.from(JSON.stringify({name:'Alex',email,resumeUrl})))
+    for (const url of ['invalid','http://localhost/private','https://drive.google.com.example.org/file/d/example','https://user@drive.google.com/file/d/example','javascript:void(0)']) {
+        assert.equal((await submit('alex@example.org',url)).statusCode,400)
     }
-    const bytes=Buffer.from('%PDF-1.7\nRésumé\n%%EOF')
-    assert.equal((await submit('alex@example.org','invalid')).statusCode,400)
-    assert.equal((await submit('bad',bytes)).statusCode,400)
-    assert.equal((await submit('alex@example.org',Buffer.alloc(2100000))).statusCode,400)
-    const first=await submit(' Alex@Example.org ',bytes)
+    assert.equal((await submit('bad',link)).statusCode,400)
+    assert.equal((await submit('alex@example.org',{})).statusCode,400)
+    assert.equal((await invoke('',{'content-type':'multipart/form-data'},Buffer.from('file'))).statusCode,415)
+    const first=await submit(' Alex@Example.org ',link)
+    assert.equal(saved.resumeUrl,link)
+    assert.equal(saved.resume,undefined)
     assert.equal(first.statusCode,200)
     assert.equal(saved.email,'alex@example.org')
-    const duplicate=await submit('alex@example.org','%PDF-1.4\nsecond\n%%EOF')
+    const duplicate=await submit('alex@example.org','https://docs.google.com/document/d/example/edit')
     assert.equal(duplicate.statusCode,200)
     assert.equal(first.body,duplicate.body)
     const suffix='/'+saved.id+'/resume'
@@ -231,13 +228,30 @@ test('careers validates uploads, normalizes emails and restricts profiles and bi
     const headers={cookie:'__Host-ave-admin='+signAdminToken({_id:'admin'})}
     t.mock.method(require('./models/admin'),'findOne',()=>({select:async()=>({_id:'admin'})}))
     t.mock.method(Application,'find',()=>({
-        select(fields){assert.equal(fields,'name email createdAt');return this},
+        select(fields){assert.equal(fields,'name email createdAt resumeUrl');return this},
         sort(){return this},skip(){return this},limit(){return this},lean:async()=>[{email:saved.email}]
     }))
     assert.equal(JSON.parse((await invoke('',headers)).body).applications[0].email,saved.email)
-    t.mock.method(Application,'findById',()=>({select:async()=>saved}))
+    const bytes=Buffer.from('%PDF-1.7\nRésumé\n%%EOF')
+    t.mock.method(Application,'findById',()=>({select:async()=>({id:saved.id,resume:bytes})}))
     const download=await invoke(suffix,headers)
     assert.equal(download.statusCode,200)
     assert.equal(download.isBase64Encoded,true)
     assert.deepEqual(Buffer.from(download.body,'base64'),bytes)
+})
+
+test('public form types, origin, size and query safeguards',async t=>{
+    t.mock.method(mongoose,'connect',async()=>{})
+    t.mock.method(mongoose.model('ApiRequestWindow'),'updateOne',async()=>({}))
+    const path='/api/data/quotation'
+    const post=(data,headers={})=>handler({rawUrl:'https://example.test'+path,path,httpMethod:'POST',
+        headers:{host:'example.test','content-type':'application/json',...headers},body:JSON.stringify(data)}, {})
+    const valid={name:"O'Neil",mobileNo:'+91 98765 43210',email:'alex@example.org',location:'Town',dimensions:'30 x 40',requirements:'Two rooms'}
+    for (const extra of [{name:['Alex']},{location:{nested:true}},{status:'completed'},{mobileNo:'invalid'},{name:'a\nb'},{requirements:'a'.repeat(4001)}]) {
+        assert.equal((await post({...valid,...extra})).statusCode,400)
+    }
+    assert.equal((await post(valid,{origin:'https://other.example'})).statusCode,403)
+    assert.equal((await post(valid,{'sec-fetch-site':'cross-site'})).statusCode,403)
+    assert.equal((await post(valid,{'content-type':'text/plain'})).statusCode,415)
+    assert.equal((await post({...valid,requirements:'a'.repeat(35000)})).statusCode,413)
 })
